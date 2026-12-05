@@ -1,6 +1,6 @@
 # Deployment and Operations
 
-Status: Milestone 1. Local setup is complete; Supabase connection is Milestone 2, Cloudflare deployment is Milestone 8. Everything here uses free plans (decision D8).
+Status: Milestone 2. Local setup and Supabase steps are complete; Cloudflare deployment is Milestone 8. Everything here uses free plans (decision D8).
 
 ## 1. Local setup (Windows)
 
@@ -26,10 +26,31 @@ The app refuses to start with a clear message if a required value is missing or 
 
 ## 3. Supabase (Milestone 2)
 
-1. Create a free account at supabase.com and two projects: `hireforit-dev` and `hireforit-prod` (region: Mumbai, `ap-south-1`).
-2. Copy the URL and keys into `.env.local` (dev project).
-3. Link and push migrations: `npx supabase login`, `npx supabase link --project-ref <ref>`, `npm run db:push`.
-4. Auth settings: enable Email and Google providers, set Site URL and redirect URLs (`<site>/auth/callback`), and configure custom SMTP (e.g. Brevo free) before inviting real users.
+### Create the project (founder)
+1. Sign up at supabase.com (GitHub sign-in is easiest). Create project `hireforit-dev`, region **Mumbai (ap-south-1)**. Save the database password in a password manager.
+2. Project Settings → API: copy **Project URL** and **anon / publishable key** into `.env.local`. Copy the **service_role / secret key** into `.env.local` only (never share it in chat or commit it).
+
+### Apply the database
+`npx supabase login` → `npx supabase link --project-ref <ref>` → `npm run db:push`. This creates all tables, rules, cities and categories.
+
+### Authentication settings (dashboard → Authentication)
+- **URL configuration:** Site URL `http://localhost:3000` for dev (the workers.dev URL for production). Redirect URLs: `http://localhost:3000/auth/callback` (and the production `/auth/callback`).
+- **Emails → Templates:** for both "Magic link" and "Confirm signup", subject `Your HireForIt sign-in code` and paste `supabase/templates/sign-in.html`. This puts the 6-digit code in the email.
+- **Providers → Google:** see below.
+- **SMTP:** the built-in sender only reaches your own team's addresses, about 2 emails an hour. Fine for testing with your own email. Before inviting anyone else, add a free SMTP provider (e.g. Brevo) under Authentication → Emails → SMTP settings.
+
+### Google sign-in (founder, free)
+1. console.cloud.google.com → create a project "HireForIt".
+2. APIs & Services → OAuth consent screen: External, app name HireForIt, your email as support contact. Scopes: email, profile, openid.
+3. Credentials → Create credentials → OAuth client ID → Web application. Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
+4. Paste the Client ID and Client secret into Supabase → Authentication → Providers → Google, and enable it.
+
+### Make yourself admin
+After signing in once, run in Supabase → SQL editor:
+`update public.profiles set is_admin = true where id = (select id from auth.users where email = 'YOUR_EMAIL');`
+
+### Local database (optional, developers)
+Needs Docker Desktop. `npm run db:start` runs Supabase locally with a test mail inbox at http://127.0.0.1:54324 (sign-in codes appear there). Browser tests for sign-in use it.
 
 ## 4. Migrations workflow
 

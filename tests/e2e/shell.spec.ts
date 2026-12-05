@@ -27,13 +27,6 @@ test("navigating to Explore marks the tab as current", async ({ page, isMobile }
   await expect(nav.getByRole("link", { name: "Explore" })).toHaveAttribute("aria-current", "page");
 });
 
-test("studio shows its section navigation", async ({ page }) => {
-  await page.goto("/studio/portfolio");
-  const nav = page.getByRole("navigation", { name: "Studio" });
-  await expect(nav.getByRole("link", { name: "Portfolio" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByText("scheduled for Milestone 3")).toBeVisible();
-});
-
 test("unknown pages show a friendly 404", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist");
   expect(response?.status()).toBe(404);

@@ -1,0 +1,42 @@
+import "server-only";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getServerEnv } from "@/lib/config/server-env";
+
+export type RateRule = { max: number; windowSeconds: number };
+
+/** Limits used across the app. Tune here, in one place. */
+export const rateRules = {
+  loginPerEmail: { max: 5, windowSeconds: 15 * 60 },
+  loginPerIp: { max: 20, windowSeconds: 60 * 60 },
+  verifyPerEmail: { max: 10, windowSeconds: 15 * 60 },
+  creatorCreatePerUser: { max: 5, windowSeconds: 24 * 60 * 60 },
+} satisfies Record<string, RateRule>;
+
+/**
+ * Records a hit and returns true if the caller is within the limit.
+ * Backed by a Postgres function only the server's service role can call.
+ * Without a service-role key (local setups that haven't added it yet) limits are
+ * skipped in development and enforced as "blocked" in production, so a missing
+ * key can never silently switch protection off in production.
+ */
+export async function withinRateLimit(bucket: string, rule: RateRule): Promise<boolean> {
+  const { SUPABASE_SERVICE_ROLE_KEY } = getServerEnv();
+  if (!SUPABASE_SERVICE_ROLE_KEY) {
+    if (process.env.NODE_ENV === "production") {
+      console.error("Rate limiting unavailable: SUPABASE_SERVICE_ROLE_KEY is not set");
+      return false;
+    }
+    return true;
+  }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin.rpc("rate_limit_hit", {
+    bucket: bucket.slice(0, 200),
+    max_hits: rule.max,
+    window_seconds: rule.windowSeconds,
+  });
+  if (error) {
+    console.error("Rate limit check failed", error.code);
+    return process.env.NODE_ENV !== "production";
+  }
+  return data === true;
+}

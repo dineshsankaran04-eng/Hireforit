@@ -1,20 +1,88 @@
 import type { Metadata } from "next";
-import { User } from "lucide-react";
+import Link from "next/link";
+import { LayoutDashboard, LogOut, Pencil, Sparkles } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
-import { EmptyState } from "@/components/ui/states";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody } from "@/components/ui/card";
+import { signOut } from "@/features/auth/actions";
+import { listCities } from "@/features/onboarding/queries";
+import { requireOnboardedAccount } from "@/lib/auth/guards";
 
 export const metadata: Metadata = { title: "Your account", robots: { index: false } };
 
-export default function AccountPage() {
+export default async function AccountPage() {
+  const account = await requireOnboardedAccount("/account");
+  const cities = await listCities();
+  const city = cities.find((c) => c.id === account.cityId)?.name;
+
   return (
-    <Container>
-      <PageHeader title="Your account" />
-      <EmptyState
-        icon={<User />}
-        title="Sign in coming soon"
-        description="Email and Google sign-in arrive in Milestone 2."
-      />
+    <Container className="max-w-3xl">
+      <PageHeader title={account.fullName ?? "Your account"} description={account.email ?? undefined} />
+      <div className="flex flex-col gap-4">
+        <Card>
+          <CardBody className="gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg">Your details</h2>
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/onboarding?next=/account">
+                  <Pencil /> Edit
+                </Link>
+              </Button>
+            </div>
+            <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
+              <dt className="text-ink-500">Name</dt>
+              <dd className="font-semibold">{account.fullName}</dd>
+              <dt className="text-ink-500">Email</dt>
+              <dd className="font-semibold break-all">{account.email}</dd>
+              <dt className="text-ink-500">City</dt>
+              <dd className="font-semibold">{city ?? "Not set"}</dd>
+            </dl>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardBody className="gap-3">
+            {account.creator ? (
+              <>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg">{account.creator.displayName}</h2>
+                  <Badge tone={account.creator.status === "published" ? "success" : "neutral"}>
+                    {account.creator.status === "published" ? "Published" : "Draft"}
+                  </Badge>
+                </div>
+                <p className="text-sm text-ink-500">
+                  Manage your profile, portfolio and services in your studio.
+                </p>
+                <Button asChild className="self-start">
+                  <Link href="/studio">
+                    <LayoutDashboard /> Open creator studio
+                  </Link>
+                </Button>
+              </>
+            ) : (
+              <>
+                <h2 className="text-lg">Are you a creator?</h2>
+                <p className="text-sm text-ink-500">
+                  Photographers, makeup artists, mehndi artists and more can show their work here for free.
+                </p>
+                <Button asChild variant="cta" className="self-start">
+                  <Link href="/onboarding/creator">
+                    <Sparkles /> Become a creator
+                  </Link>
+                </Button>
+              </>
+            )}
+          </CardBody>
+        </Card>
+
+        <form action={signOut}>
+          <Button type="submit" variant="ghost">
+            <LogOut /> Sign out
+          </Button>
+        </form>
+      </div>
     </Container>
   );
 }

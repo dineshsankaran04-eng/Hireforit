@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { Search, User } from "lucide-react";
+import { Search } from "lucide-react";
+import { AccountMenu } from "@/features/auth/components/account-menu";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { TopNavLinks } from "./top-nav-links";
 
 /**
  * Site header. Mobile: logo + search icon. Desktop (lg+): full top navigation
- * with a search field and account entry. Sign-in state arrives in Milestone 2.
+ * with a search field. The account menu shows "Sign in" or the signed-in person.
  */
 export function SiteHeader() {
   return (
@@ -43,11 +44,7 @@ export function SiteHeader() {
           <Button asChild variant="secondary" size="sm" className="hidden lg:inline-flex">
             <Link href="/studio">For creators</Link>
           </Button>
-          <Button asChild variant="ghost" size="icon" className="hidden lg:inline-flex">
-            <Link href="/account" aria-label="Your account">
-              <User className="size-5" aria-hidden />
-            </Link>
-          </Button>
+          <AccountMenu />
         </div>
       </div>
     </header>

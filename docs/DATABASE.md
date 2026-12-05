@@ -1,6 +1,6 @@
 # HireForIt Database
 
-Status: Milestone 0 design. Tables are created by migrations in `supabase/migrations/` starting in Milestone 1–2. This document is updated whenever a migration lands.
+Status: Milestone 2. Built so far (migrations in `supabase/migrations/`): `cities`, `categories`, `profiles`, `user_interests`, `creator_profiles` (core columns), `reserved_slugs`, `rate_limits`. Everything else below is the design for later milestones. RLS tests: `supabase/tests/accounts_rls.test.sql` (24 checks, run with `npx supabase test db`).
 
 ## 1. Conventions
 
@@ -116,6 +116,15 @@ Suspended users (`profiles.status='suspended'`) fail `is_active_user()` and cann
 
 `supabase/seed.sql`: categories (Photographers, Makeup artists, Mehndi artists, Hair stylists, Muralists, Wall artists, Nail artists, Wedding planners), launch cities, 12 demo creators with portfolio and services, 3 demo customers, 1 admin (local only). Demo images use free-licence stock or placeholders, never real people's work without permission.
 
-## 8. Admin provisioning
+## 8. Implementation notes (Milestone 2)
+
+- `profiles` rows are created automatically by a trigger when someone signs up (name taken from Google or left empty).
+- Users can only update `full_name`, `avatar_path`, `city_id`, `onboarded_at` on their own row (column privileges). A trigger blocks changes to `is_admin` and `status` from the API unless the caller is an admin.
+- `creator_profiles`: owners can create one draft for themselves and edit it, never set `suspended`; deleting is not allowed through the API (soft delete comes with Studio settings).
+- `reserved_slugs` blocks profile addresses like `admin`, `studio`, `hireforit`.
+- `rate_limits` + `rate_limit_hit()` are internal; only the server's service role can use them.
+- Launch cities and categories are inserted by a migration so production gets them too.
+
+## 9. Admin provisioning
 
 Admins are created only by running a documented SQL statement in the Supabase SQL editor (`update profiles set is_admin = true where id = '…'`). There is no in-app route that grants admin.

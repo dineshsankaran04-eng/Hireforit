@@ -2,7 +2,7 @@
 
 A responsive web app for discovering independent creators in India (photographers, makeup artists, mehndi artists and more), seeing their work and starting prices, and contacting them by phone or WhatsApp.
 
-**Status:** Milestone 1 (application foundation) built, awaiting founder review. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** Milestone 2 (sign-in and accounts) built, awaiting founder review. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Run it on your computer
 
@@ -14,7 +14,7 @@ copy .env.example .env.local  # Windows (macOS/Linux: cp .env.example .env.local
 npm run dev                 # start the app at http://localhost:3000
 ```
 
-Until Supabase is connected (Milestone 2), the placeholder values in `.env.example` are enough to run the app. Open `http://localhost:3000/design-system` to see every design component.
+To sign in you need Supabase: either your free hosted project (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) section 3) or the local one (`npm run db:start`, needs Docker Desktop). Without it, public pages still work. Open `http://localhost:3000/design-system` to see every design component.
 
 ## Everyday commands
 

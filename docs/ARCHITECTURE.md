@@ -70,10 +70,16 @@ docs/            this documentation
 
 ## 5. Authentication
 
-- Supabase Auth with **email** (magic link plus optional password) and **Google OAuth**. Session in secure HTTP-only cookies via `@supabase/ssr`; refreshed in Next.js middleware/proxy.
-- `lib/auth/provider.ts` wraps sign-in methods so phone OTP can be added later without touching features.
-- "Return to action": the login dialog stores the intended URL and action; after sign-in the callback redirects back.
-- Roles come from the database (`profiles.is_admin`, existence of a `creator_profiles` row), never from the client.
+Built in Milestone 2.
+
+- **Methods:** Google OAuth, and email with a 6-digit code (the email also carries a one-tap link). No passwords. Code: `features/auth`.
+- **Flow:** `/login?next=…` → Google (`/auth/callback` exchanges the code) or email code (server action `verifyEmailCode`) → `pathAfterSignIn` sends first-timers to `/onboarding?next=…`, everyone else to `next`.
+- **Return to action:** `ProtectedAction` wraps any button that needs an account. Visitors get the sign-in dialog; the return URL is the current page plus `?intent=…` so a page can finish the action (used from Milestone 4 for save and contact).
+- **Session:** secure HTTP-only cookies via `@supabase/ssr`, refreshed on every request in `middleware.ts`. Server code verifies with `supabase.auth.getUser()` (`lib/auth/session.ts`).
+- **Guards:** `lib/auth/guards.ts` — `requireAccount`, `requireOnboardedAccount`, `requireCreator` (Studio), `requireAdmin` (Admin returns 404 to everyone else), `getActiveAccount` (server actions).
+- **Roles** come only from the database: `profiles.is_admin`, `profiles.status`, and whether a `creator_profiles` row exists. One account can be both customer and creator.
+- **Rate limits:** `lib/security/rate-limit.ts` (email sends per address and per IP, code checks, creator sign-ups) backed by a Postgres function only the service role can call.
+- Phone OTP can be added later as another method in `features/auth` without touching other features.
 
 ## 6. Images
 

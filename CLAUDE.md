@@ -4,7 +4,7 @@ Guidance for AI coding agents and developers. Also read `AGENTS.md` (Next.js 16 
 
 ## Current milestone
 
-Milestone 1 (application foundation) built, awaiting founder approval. Next: Milestone 2 (authentication). Do not start it until approved.
+Milestone 2 (authentication and user management) built, awaiting founder approval and connection to the founder's Supabase project. Next: Milestone 3 (creator ecosystem). Do not start it until approved.
 
 ## Read first
 
@@ -18,7 +18,8 @@ Milestone 1 (application foundation) built, awaiting founder approval. Next: Mil
 - Zero-spend stack (D8): Supabase Free (data, auth), Cloudflare R2 (images, backups), Workers free tier. No Supabase Storage, no Cloudflare Images, no paid services without approval.
 - Package planner is in V1; prices are always recomputed on the server.
 - No payments, bookings, calendars, chat or other out-of-scope features. Ideas go to `docs/FUTURE_ROADMAP.md`.
-- Every table has RLS. Every write is a server action: Zod → verified user (`lib/auth`) → permission check → write.
+- Every table has RLS, with pgTAP tests in `supabase/tests`. Every write is a server action: Zod → `getActiveAccount()`/guards in `lib/auth` → permission check → write.
+- After a migration, regenerate types: `npm run db:types`.
 - Service-role client only via `lib/supabase/admin.ts`, server-side.
 - Use tokens (`app/globals.css`) and `components/ui`; don't hardcode colours or duplicate components.
 - Server → client props must be serialisable (pass keys, not icon components).
@@ -34,4 +35,5 @@ Milestone 1 (application foundation) built, awaiting founder approval. Next: Mil
 
 - OpenNext Cloudflare build isn't fully supported on Windows; use CI or WSL.
 - Build prints a "middleware is deprecated" notice; intentional (see ARCHITECTURE.md section 9).
-- Studio and Admin pages are frames only; access checks arrive in Milestone 2.
+- Studio and Admin sections are placeholders until Milestones 3 and 7; access checks are live.
+- Browser tests for sign-in need local Supabase (`npm run db:start`, Docker).

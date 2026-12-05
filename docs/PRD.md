@@ -36,7 +36,7 @@ One account per person. A person is always a **customer** and can additionally b
 
 ## 4. Modules (V1 scope)
 
-1. **Authentication:** email and Google sign-in through Supabase Auth behind a small provider abstraction (so phone OTP can be added later). Protected actions open a login dialog and return the user to the action afterwards. Rate limiting, secure logout, session refresh.
+1. **Authentication:** Google sign-in, and email sign-in with a 6-digit code (the same email also has a one-tap link), through Supabase Auth. No passwords. Phone OTP can be added later as another method. Protected actions open a login dialog and return the user to the action afterwards. Rate limiting, secure logout, session refresh.
 2. **Customer onboarding:** welcome slides, sign in, full name, interests, location. Short and skippable; browsing never requires it.
 3. **Creator onboarding:** name, unique slug, photo, intro, location, contact phone, WhatsApp, categories, specialties, starting price, portfolio images, services. Saves as draft; publishes when required fields are complete. No manual approval.
 4. **Home:** search, categories, recommended (by interests), near you (by chosen city), popular creators, popular work, featured services.

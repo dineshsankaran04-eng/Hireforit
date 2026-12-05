@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { SiteHeader } from "@/components/navigation/site-header";
 import { SideNav } from "@/components/navigation/side-nav";
+import { requireAdmin } from "@/lib/auth/guards";
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · Admin · HireForIt" },
@@ -9,10 +10,11 @@ export const metadata: Metadata = {
 };
 
 /**
- * Admin area. Milestone 1 provides the frame only.
- * Milestone 2 adds the server-side admin check (profiles.is_admin) before anything renders.
+ * Admin area. Non-admins (and visitors) get a 404 so the area isn't advertised.
+ * Admins are provisioned manually (docs/DATABASE.md section 8).
  */
-export default function AdminLayout({ children }: LayoutProps<"/admin">) {
+export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  await requireAdmin();
   return (
     <>
       <SiteHeader />

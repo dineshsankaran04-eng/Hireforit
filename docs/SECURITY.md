@@ -1,6 +1,6 @@
 # HireForIt Security Model
 
-Status: Milestone 0 design. Each milestone adds tests that prove these rules.
+Status: Milestone 2. Authentication, roles and their database rules are built and tested (24 RLS checks, 18 browser tests for sign-in and roles). Other sections describe planned work.
 
 ## 1. Principles
 
@@ -11,11 +11,13 @@ Status: Milestone 0 design. Each milestone adds tests that prove these rules.
 
 ## 2. Authentication
 
-- Supabase Auth: email (magic link, optional password) and Google OAuth.
+- Supabase Auth: Google OAuth, and email with a 6-digit code or one-tap link. No passwords are stored.
 - Sessions in HTTP-only, `Secure`, `SameSite=Lax` cookies managed by `@supabase/ssr`; refreshed on each request in middleware.
 - Server code always calls `supabase.auth.getUser()` (verified against Supabase), never trusts a decoded cookie alone.
 - **Login emails need a custom SMTP provider** in production. Supabase's built-in sender only reaches team members and is capped at about 2 emails per hour.
-- Rate limits: Supabase Auth built-in limits plus app-level limits on login requests per IP/email.
+- Rate limits: Supabase Auth built-in limits plus app-level limits: 5 code emails per address per 15 minutes, 20 per IP per hour, 10 code checks per address per 15 minutes, 5 creator sign-ups per account per day.
+- Sign-in errors never reveal whether an account exists.
+- Return addresses after sign-in are restricted to this site (`safeNextPath`), so login links can't redirect people elsewhere.
 - No passwords, tokens or magic links are ever logged.
 - Logout clears the session on server and client.
 - Google OAuth redirect URLs restricted to the app's own domains.

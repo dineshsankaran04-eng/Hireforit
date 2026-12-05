@@ -1,5 +1,17 @@
 # Changelog
 
+## Milestone 2 — Authentication and user management (5 Dec 2026, awaiting approval)
+
+- Sign in with Google, or email with a 6-digit code / one-tap link (branded email template). No passwords.
+- Login page, sign-in dialog for protected actions (`ProtectedAction`), header account menu, sign-out.
+- Return to the original page after sign-in; first-timers do a short onboarding (name, interests, city).
+- "Become a creator": creates a draft creator profile with a unique address; reserved addresses blocked.
+- Studio requires a creator profile; Admin returns 404 to non-admins; suspended accounts are blocked.
+- Database: cities, categories (launch lists), profiles, interests, creator profiles (core), reserved slugs, rate limits — all with RLS.
+- Rate limiting for sign-in emails, code checks and creator sign-ups.
+- Tests: 24 RLS checks (pgTAP), 38 unit tests, 30 browser tests (mobile + desktop) incl. full email-code sign-in. CI runs Supabase locally for these.
+- Removed: password sign-in from the plan (email codes are simpler and safer).
+
 ## Milestone 1 — Application foundation (5 Dec 2026, awaiting approval)
 
 - Next.js 16.5 (App Router, React 19.3, TypeScript 5.9 strict) with Tailwind CSS 4.3, ESLint, Prettier.

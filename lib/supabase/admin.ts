@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { getPublicEnv } from "@/lib/config/env";
 import { getServerEnv } from "@/lib/config/server-env";
+import type { Database } from "@/types/database";
 
 /**
  * Service-role client. It BYPASSES Row Level Security.
@@ -14,7 +15,7 @@ export function createSupabaseAdminClient() {
   if (!SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured on the server.");
   }
-  return createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+  return createClient<Database>(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { MoreHorizontal, Flag, Share2 } from "lucide-react";
+import { Suspense, useState } from "react";
+import { Flag, Heart, MoreHorizontal, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ProtectedAction } from "@/features/auth/components/protected-action";
 
 const interests = ["Personal styling", "Photography", "Murals", "Nail arts", "Weddings", "Birthday parties"];
 
@@ -93,6 +94,19 @@ export function DesignSystemInteractive() {
         <Button variant="secondary" onClick={() => toast.success("Creator saved")}>
           Show toast
         </Button>
+
+        <Suspense>
+          <ProtectedAction
+            onAction={() => toast.success("You're signed in, so this would save")}
+            reason="Sign in to save creators."
+          >
+            {({ onClick, disabled }) => (
+              <Button variant="secondary" onClick={onClick} disabled={disabled}>
+                <Heart /> Protected save
+              </Button>
+            )}
+          </ProtectedAction>
+        </Suspense>
       </div>
     </div>
   );

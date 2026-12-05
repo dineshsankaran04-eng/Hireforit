@@ -6,7 +6,10 @@ const executablePath = process.env.PLAYWRIGHT_CHROME_PATH || undefined;
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: true,
+  // Auth tests share the local database; keep the worker count modest.
+  workers: process.env.CI ? 2 : 3,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",

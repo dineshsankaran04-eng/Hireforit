@@ -2,6 +2,7 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 import { getPublicEnv } from "@/lib/config/env";
+import type { Database } from "@/types/database";
 
 /**
  * Supabase client for client components (browser).
@@ -9,5 +10,5 @@ import { getPublicEnv } from "@/lib/config/env";
  */
 export function createSupabaseBrowserClient() {
   const env = getPublicEnv();
-  return createBrowserClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  return createBrowserClient<Database>(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }
