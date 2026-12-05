@@ -1,0 +1,82 @@
+# HireForIt Security Model
+
+Status: Milestone 0 design. Each milestone adds tests that prove these rules.
+
+## 1. Principles
+
+1. **The database is the last line of defence.** Row Level Security (RLS) enforces who can read or write each row, even if app code has a bug.
+2. **The server decides, never the browser.** Every write runs in a server action that re-checks the signed-in user and their permissions. Roles from the client are ignored.
+3. **Least privilege.** The public "anon" key can only do what RLS allows. The service-role key (full access) lives only on the server, in one file, used only for admin jobs.
+4. **Validate everything.** All input passes a Zod schema on the server, even if the form already checked it.
+
+## 2. Authentication
+
+- Supabase Auth: email (magic link, optional password) and Google OAuth.
+- Sessions in HTTP-only, `Secure`, `SameSite=Lax` cookies managed by `@supabase/ssr`; refreshed on each request in middleware.
+- Server code always calls `supabase.auth.getUser()` (verified against Supabase), never trusts a decoded cookie alone.
+- **Login emails need a custom SMTP provider** in production. Supabase's built-in sender only reaches team members and is capped at about 2 emails per hour.
+- Rate limits: Supabase Auth built-in limits plus app-level limits on login requests per IP/email.
+- No passwords, tokens or magic links are ever logged.
+- Logout clears the session on server and client.
+- Google OAuth redirect URLs restricted to the app's own domains.
+
+## 3. Authorization
+
+| Check | Where |
+|---|---|
+| Signed in and not suspended | `requireUser()` helper in every server action + RLS `is_active_user()` |
+| Owns the creator profile / post | Server action + RLS ownership policy |
+| Admin | `requireAdmin()` + RLS `is_admin()`; `/admin` routes also checked in layout |
+| Creator cannot edit experiences tagging them | RLS: only `author_id` can update |
+
+One shared helper per check, so authorization logic is never copied inconsistently.
+
+## 4. Threats and mitigations
+
+| Threat | Mitigation |
+|---|---|
+| Someone edits another person's data | RLS ownership policies, tested per identity |
+| Self-promotion to admin | `is_admin` not writable by users; only manual SQL; audit log |
+| Fake creator impersonation | Unique slugs, reporting, admin suspension, reserved slugs list (admin, studio, brand names) |
+| Spam experiences / reviews | Login required, per-user rate limits (e.g. 5 posts/day), consent required, report button, auto-hide after N reports |
+| Unauthorised image upload or deletion in R2 | Only the server issues short-lived signed upload URLs for random keys after checking ownership; deletes go through server actions; R2 API keys never reach the browser |
+| Tampered plan price | Estimated total is recomputed on the server from the creator's option prices; client values ignored |
+| Malicious uploads (scripts disguised as images) | Check magic bytes, allow only JPEG/PNG/WebP/HEIC, max 10 MB, re-encode to WebP, random filenames, strip EXIF (removes GPS location) |
+| XSS | React escaping by default; no `dangerouslySetInnerHTML` on user content; strict Content-Security-Policy |
+| CSRF | Server actions use Next.js origin checks; cookies `SameSite=Lax`; API routes check `Origin` |
+| Clickjacking | `frame-ancestors 'none'` |
+| Data scraping of phone numbers | Phone/WhatsApp revealed only to signed-in users through a server action, rate-limited and logged |
+| Leaking info in errors | Generic messages to users; details only in server logs without personal data |
+| Secrets in Git | `.env*` ignored, `.env.example` only, secret scanning in GitHub, env validated at start-up |
+| Enumeration of private profiles | Customer profiles never public; public view exposes only name + avatar on published experiences |
+
+## 5. HTTP headers
+
+`Strict-Transport-Security`, `Content-Security-Policy` (self + Supabase + Google auth origins), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation off), `frame-ancestors 'none'`.
+
+## 6. Rate limiting
+
+Implemented in the app with a small Postgres-backed counter (free) for: login requests, contact reveals, experience posts, reports, uploads. Cloudflare's free WAF rules can be added at launch for extra protection.
+
+## 7. Privacy
+
+- Collect only what the product needs. Customer phone numbers are not collected in V1.
+- EXIF metadata stripped from all uploads.
+- Users can delete their account; their experiences are removed and their reports anonymised.
+- A privacy policy and terms page are required before launch (Milestone 8). They need the founder's review and ideally legal advice under India's DPDP Act 2023.
+
+## 8. Admin and audit
+
+Every admin action (hide, remove, suspend, edit category) writes an `admin_audit_logs` row with before/after values. The table is insert-only.
+
+## 9. Secret management
+
+| Secret | Lives in |
+|---|---|
+| Supabase URL, anon key | Public env vars (safe by design with RLS) |
+| Supabase service-role key | Cloudflare secret + GitHub Actions secret only |
+| Google OAuth client secret | Supabase dashboard |
+| SMTP credentials | Supabase dashboard |
+| Cloudflare API token | GitHub Actions secret |
+| R2 access keys | Cloudflare secret + GitHub Actions secret (backups) only |
+| Database backup connection string | GitHub Actions secret only |

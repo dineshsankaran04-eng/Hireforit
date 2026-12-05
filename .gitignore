@@ -39,3 +39,20 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# env files: only the example is committed
+!.env.example
+
+# cloudflare / opennext
+.open-next/
+.wrangler/
+.dev.vars
+
+# tests
+/playwright-report/
+/test-results/
+/blob-report/
+
+# supabase local
+supabase/.temp/
+supabase/.branches/

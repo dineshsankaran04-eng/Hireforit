@@ -1,0 +1,121 @@
+# HireForIt Database
+
+Status: Milestone 0 design. Tables are created by migrations in `supabase/migrations/` starting in Milestone 1–2. This document is updated whenever a migration lands.
+
+## 1. Conventions
+
+- PostgreSQL on Supabase. Table and column names in `snake_case`, plural tables.
+- Primary keys: `id uuid default gen_random_uuid()`.
+- Every table has `created_at timestamptz default now()`; mutable tables also have `updated_at` maintained by a trigger.
+- Image columns (`*_path`) hold **Cloudflare R2 object keys**, not Supabase Storage paths (decision D8).
+- Soft delete (`deleted_at`) only where content may need to be restored or kept for moderation: creator profiles, portfolio items, services, feedback posts.
+- Money stored as whole rupees in `integer` (`starting_price_inr`), displayed as "Starting from ₹X".
+- Row Level Security (RLS) is **on for every table**. No table is readable or writable unless a policy allows it.
+- Brief entity `users` is implemented as `profiles`, one row per Supabase `auth.users` account, because Supabase keeps login data in its own protected `auth` schema.
+
+## 2. Entity relationship diagram
+
+```mermaid
+erDiagram
+  profiles ||--o| creator_profiles : "may have"
+  profiles ||--o{ user_interests : picks
+  categories ||--o{ user_interests : ""
+  creator_profiles ||--o{ creator_categories : ""
+  categories ||--o{ creator_categories : ""
+  creator_profiles ||--o{ portfolio_items : owns
+  creator_profiles ||--o{ services : offers
+  services ||--o{ packages : has
+  packages ||--o{ package_options : offers
+  profiles ||--o{ saved_plans : builds
+  packages ||--o{ saved_plans : "based on"
+  services ||--o{ service_portfolio_items : shows
+  portfolio_items ||--o{ service_portfolio_items : ""
+  profiles ||--o{ saved_creators : saves
+  creator_profiles ||--o{ saved_creators : ""
+  profiles ||--o{ feedback_posts : writes
+  feedback_posts ||--o{ post_media : has
+  feedback_posts ||--o{ post_tags : tags
+  creator_profiles ||--o{ post_tags : "tagged in"
+  services ||--o{ feedback_posts : "about (optional)"
+  profiles ||--o{ post_likes : likes
+  feedback_posts ||--o{ post_likes : ""
+  profiles ||--o{ reports : files
+  profiles ||--o{ notifications : receives
+  creator_profiles ||--o{ contact_events : receives
+  creator_profiles ||--o{ analytics_events : receives
+  profiles ||--o{ admin_audit_logs : "admin acts"
+  cities ||--o{ creator_profiles : "located in"
+```
+
+## 3. Tables
+
+| Table | Purpose | Key columns |
+|---|---|---|
+| `profiles` | One per account | `id` (= auth.users.id), `full_name`, `avatar_path`, `city_id`, `is_admin` bool default false, `status` (active/suspended), `onboarded_at` |
+| `creator_profiles` | Public creator page | `id`, `owner_id` → profiles (unique), `display_name`, `slug` unique, `bio`, `city_id`, `contact_phone`, `whatsapp_phone`, `starting_price_inr`, `specialties text[]`, `status` (draft/published/suspended), `published_at`, `search_vector tsvector`, `deleted_at` |
+| `categories` | Admin-managed list | `id`, `name`, `slug` unique, `icon_path`, `sort_order`, `is_active` |
+| `cities` | Launch locations (founder Q3) | `id`, `name`, `state`, `slug`, `is_active` |
+| `creator_categories` | Creator ↔ category | PK (`creator_id`, `category_id`) |
+| `user_interests` | Customer interests | PK (`user_id`, `category_id`) |
+| `portfolio_items` | Creator images | `id`, `creator_id`, `image_path`, `thumb_path`, `width`, `height`, `caption`, `sort_order`, `status`, `deleted_at` |
+| `services` | What a creator offers | `id`, `creator_id`, `name`, `slug` (unique per creator), `description`, `cover_path`, `starting_price_inr`, `duration_minutes` nullable, `status` (draft/published), `deleted_at` |
+| `packages` | Tiers within a service | `id`, `service_id`, `name`, `price_inr`, `inclusions text[]`, `sort_order` |
+| `package_options` | Planner choices (D4) | `id`, `package_id`, `kind` (duration/addon), `label`, `price_delta_inr` (0 = included), `is_default`, `sort_order` |
+| `saved_plans` | A customer's package plan (D4) | `id`, `user_id`, `package_id`, `option_ids uuid[]`, `event_date`, `city_id`, `notes`, `estimated_total_inr` (computed on the server), `shared_at` |
+| `service_portfolio_items` | Images linked to a service | PK (`service_id`, `portfolio_item_id`) |
+| `saved_creators` | Customer saves | PK (`user_id`, `creator_id`) |
+| `feedback_posts` | Customer experiences | `id`, `author_id`, `title`, `body`, `service_id` nullable, `rating` 1–5 nullable, `city_id`, `consent_at` not null, `status` (draft/pending_review/published/hidden/removed), `report_count` (auto-hide at 3, D7), `deleted_at` |
+| `post_media` | Images on an experience | `id`, `post_id`, `image_path`, `thumb_path`, `width`, `height`, `sort_order` |
+| `post_tags` | Creators tagged in a post | PK (`post_id`, `creator_id`) |
+| `post_likes` | "Helpful" likes | PK (`post_id`, `user_id`) |
+| `reports` | Content reports | `id`, `reporter_id`, `target_type` (post/media/portfolio_item/creator), `target_id`, `reason`, `details`, `status` (open/actioned/dismissed), `resolved_by`, `resolved_at`; unique (`reporter_id`, `target_type`, `target_id`) |
+| `notifications` | In-app inbox | `id`, `user_id`, `type`, `payload jsonb`, `read_at` |
+| `contact_events` | Call / WhatsApp clicks | `id`, `creator_id`, `user_id`, `channel` (call/whatsapp/plan_share), `created_at` |
+| `analytics_events` | Profile and portfolio views (added, justified by Studio metrics) | `id`, `creator_id`, `event` (profile_view/portfolio_view), `viewer_hash`, `created_at` |
+| `admin_audit_logs` | Every admin action | `id`, `admin_id`, `action`, `target_type`, `target_id`, `before jsonb`, `after jsonb`, `created_at`; insert-only |
+
+Additions beyond the brief's 17 entities, with reasons: `cities` (consistent location search), `service_portfolio_items` (service ↔ image link required by Module 8), `analytics_events` (profile/portfolio views required by Module 11), `package_options` and `saved_plans` (package planner, decision D4). The Explore feed is a **database view** `explore_items` that unions published portfolio items and published post media, not a separate table.
+
+## 4. Indexes
+
+- `creator_profiles(slug)` unique; `(status, city_id)`; GIN on `search_vector` (name, bio, specialties, category names) for full-text search; `starting_price_inr`.
+- `services(creator_id, status)`, GIN text search on name/description.
+- `portfolio_items(creator_id, sort_order)`, `(status, created_at desc, id)` for Explore cursors.
+- `post_media(post_id)`, `feedback_posts(status, created_at desc, id)`, `post_tags(creator_id)`.
+- `notifications(user_id, read_at, created_at desc)`.
+- `contact_events(creator_id, created_at)`, `analytics_events(creator_id, event, created_at)`.
+- `reports(status, created_at)`.
+
+## 5. Row Level Security policies (summary)
+
+Helper SQL functions (security definer, fixed `search_path`): `is_admin()`, `is_active_user()`, `owns_creator(creator_id)`.
+
+| Table | Read | Write |
+|---|---|---|
+| `profiles` | Owner reads own row; public sees only name + avatar via a `public_profiles` view | Owner updates own name/avatar/city; `is_admin` and `status` can never be changed by the user (column-level check) |
+| `creator_profiles` | Anyone: `status='published'` and not deleted. Owner: all of own | Owner insert/update own (cannot set `suspended`); admin any |
+| `portfolio_items`, `services`, `packages`, link tables | Anyone if parent creator published and item published. Owner: all own | Owner only |
+| `categories`, `cities` | Anyone (active) | Admin only |
+| `saved_creators`, `user_interests`, `saved_plans` | Owner only (creator sees a plan only when the customer shares it via WhatsApp, outside the app) | Owner only; `estimated_total_inr` set by server |
+| `package_options` | Anyone if parent published | Creator owner only |
+| `feedback_posts`, `post_media` | Anyone if `published`; author: all own; tagged creator: can read posts tagging them | Author insert/update/delete own; status changes to `hidden/removed` admin only; tagged creators cannot edit |
+| `post_tags` | Same as parent post | Author of the post only |
+| `post_likes` | Anyone (counts) | Owner insert/delete own |
+| `reports` | Reporter sees own; admin all | Any active user inserts; admin updates |
+| `notifications` | Owner only | Inserted by server/trigger only; owner can mark read |
+| `contact_events`, `analytics_events` | Creator sees aggregates for own profile via a view; admin all | Inserted by server action only |
+| `admin_audit_logs` | Admin only | Inserted by trigger/server only; no update or delete for anyone |
+
+Suspended users (`profiles.status='suspended'`) fail `is_active_user()` and cannot write anywhere.
+
+## 6. RLS tests
+
+`supabase/tests/*.sql` with pgTAP, run in CI against a local Supabase. Each policy is tested with at least four identities: anonymous, customer A, creator B, admin. Examples: A cannot edit B's portfolio; B cannot edit A's post that tags B; a non-admin cannot flip `is_admin`; suspended user cannot insert.
+
+## 7. Seed data
+
+`supabase/seed.sql`: categories (Photographers, Makeup artists, Mehndi artists, Hair stylists, Muralists, Wall artists, Nail artists, Wedding planners), launch cities, 12 demo creators with portfolio and services, 3 demo customers, 1 admin (local only). Demo images use free-licence stock or placeholders, never real people's work without permission.
+
+## 8. Admin provisioning
+
+Admins are created only by running a documented SQL statement in the Supabase SQL editor (`update profiles set is_admin = true where id = '…'`). There is no in-app route that grants admin.

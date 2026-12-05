@@ -1,0 +1,143 @@
+# HireForIt Architecture
+
+Status: Milestone 0 draft. Describes the planned V1 design; updated to match reality as each milestone lands.
+
+## 1. In plain words
+
+HireForIt is one Next.js application (a "modular monolith"). The same codebase renders pages and runs the server logic. Data and logins live in **Supabase** (a hosted PostgreSQL database with built-in auth) on its free plan. Images live in **Cloudflare R2** (free 10 GB, no download fees), because Supabase's free plan only has 1 GB of storage and 5 GB of downloads a month. The app is hosted on **Cloudflare Workers** using the **OpenNext** adapter. Code lives in GitHub, and GitHub Actions checks and deploys it.
+
+```mermaid
+flowchart LR
+  U["Browser: phone / desktop"] -->|HTTPS| CF["Cloudflare Workers<br/>Next.js app via OpenNext"]
+  CF -->|"Auth, SQL with RLS"| SB[("Supabase<br/>Postgres + Auth + Storage")]
+  U -->|"Images (free egress)"| ST["Cloudflare R2<br/>public image derivatives"]
+  CF -->|"Signed uploads"| ST
+  GH -->|"Nightly pg_dump backup"| BK["Private R2 backup bucket"]
+  CF -->|Google OAuth| G[Google]
+  SB -->|Login emails| SMTP["Email provider<br/>(custom SMTP)"]
+  GH[GitHub repo] -->|"Actions: lint, test, build, deploy"| CF
+```
+
+## 2. Stack and pinned versions
+
+Versions checked on 5 Dec 2026; exact pins are set in Milestone 1 and recorded in `package.json`.
+
+| Area | Choice | Version line |
+|---|---|---|
+| Framework | Next.js (App Router), React | Next 16.5.x, React 19.x |
+| Language | TypeScript strict | 5.x (see risk R4) |
+| Styling | Tailwind CSS v4 + CSS variables, shadcn/ui, Lucide | Tailwind 4.3.x |
+| Data | Supabase Free (Postgres, Auth, RLS), `@supabase/ssr` | supabase-js 2.x, ssr 0.12.x |
+| Forms | React Hook Form + Zod | RHF 7.x, Zod 4.x |
+| Tests | Vitest, React Testing Library, Playwright, pgTAP for RLS | Vitest 5.x, Playwright 1.65.x |
+| Hosting | Cloudflare Workers + `@opennextjs/cloudflare` | 1.20.x (supports Next ≥16.4.5) |
+| Images | Cloudflare R2 (S3-compatible), bound to the Worker | — |
+| CI/CD | GitHub Actions (Linux runners) | — |
+
+## 3. Code layout
+
+Follows the brief's target structure. Folders are created only when they get real code.
+
+```
+app/
+  (public)/      home, explore, search, categories, creator/[slug], service/[id]
+  (auth)/        login, auth/callback, onboarding
+  (customer)/    saved, account, experiences
+  studio/        creator dashboard (side nav)
+  admin/         admin dashboard (side nav)
+  api/           only for things that must be HTTP endpoints (auth callback, image upload signing)
+components/      ui (design system), layout, navigation, forms, media, shared
+features/<name>/ one folder per module: queries.ts (reads), actions.ts (server actions),
+                 schema.ts (Zod), components/, tests
+lib/             supabase clients, auth helpers, env validation, security (rate limit, headers)
+supabase/        migrations/, seed.sql, tests/ (pgTAP RLS tests)
+tests/           e2e (Playwright)
+docs/            this documentation
+```
+
+**Layer rules**
+- Pages are thin: they call `features/*/queries.ts` and render components.
+- All writes go through **server actions** in `features/*/actions.ts`. Each action: validate input with Zod → get the verified user from Supabase on the server → check permission → write → return a typed result.
+- Components never import Supabase directly.
+- The Supabase **service-role key** is used only in a tiny `lib/supabase/admin.ts` for admin and background jobs, never in client code, and its use is audited.
+
+## 4. Rendering and data flow
+
+- Public pages (home, search, profile, service, explore) are **server-rendered** for speed and SEO, with short caching where safe.
+- Interactive pieces (save button, masonry infinite scroll, forms, dialogs) are small client components.
+- Explore and search use **cursor pagination** (`created_at, id` cursor) so pages never repeat items.
+- Analytics events (profile view, call click, WhatsApp click) are recorded by a server action with basic de-duplication and rate limits.
+
+## 5. Authentication
+
+- Supabase Auth with **email** (magic link plus optional password) and **Google OAuth**. Session in secure HTTP-only cookies via `@supabase/ssr`; refreshed in Next.js middleware/proxy.
+- `lib/auth/provider.ts` wraps sign-in methods so phone OTP can be added later without touching features.
+- "Return to action": the login dialog stores the intended URL and action; after sign-in the callback redirects back.
+- Roles come from the database (`profiles.is_admin`, existence of a `creator_profiles` row), never from the client.
+
+## 6. Images
+
+- Stored in **Cloudflare R2** (decision D8). One public bucket `hireforit-media` with prefixes `avatars/`, `portfolio/`, `experiences/` for processed images, and one private bucket for originals and backups.
+- Upload flow: browser asks a server action for permission → server checks the user, ownership and limits → returns a short-lived signed upload URL for a random key → browser uploads → server verifies and records the image in the database. Because R2 doesn't know about Supabase users, **all ownership checks happen in the server action**, and the database row (protected by RLS) is the source of truth.
+- Server validates real file type (magic bytes, not the extension), size (≤10 MB), and ownership, then produces resized WebP derivatives (thumbnail ~400px, display ~1200px) and stores width/height so masonry can reserve space without layout jumps.
+- Resizing happens **in the browser before upload** (to WebP thumbnail and display sizes), and the server validates the result. This keeps image processing free. Revisit if quality suffers (risk R6).
+
+## 7. Sitemap
+
+```
+/                         Home
+/explore                  Masonry feed
+/explore/[itemId]         Image detail (modal over feed, full page on direct visit)
+/search?q=&category=&city=&min=&max=
+/categories               All categories
+/categories/[slug]        Category landing (SEO)
+/creator/[slug]           Public creator profile
+/creator/[slug]/services/[serviceSlug]  Service detail
+/creator/[slug]/services/[serviceSlug]/plan  Package planner (D4)
+/plans                    My plans
+/plans/[id]               Plan summary (share on WhatsApp, call, copy)
+/login                    Sign in (email, Google)
+/onboarding               Customer onboarding (name, interests, city)
+/onboarding/creator       Creator onboarding wizard
+/saved                    Saved creators
+/experiences/new          Share an experience
+/experiences/[id]         Experience detail
+/account                  Account, my experiences, sign out, delete account
+/studio                   Overview
+/studio/profile | portfolio | services | experiences | notifications | analytics | settings
+/admin                    Overview / stats
+/admin/reports | content | users | creators | categories | audit
+/sitemap.xml  /robots.txt
+```
+
+## 8. Environments
+
+| Env | App | Database |
+|---|---|---|
+| Local | `next dev` on your PC | Supabase local (Docker) or a free "dev" Supabase project |
+| Preview | Cloudflare preview URL per branch | dev Supabase project |
+| Production | Cloudflare Workers on the free `hireforit.<account>.workers.dev` address until a domain is bought | prod Supabase project (free plan) |
+
+The free plan allows 2 active Supabase projects: one for dev, one for production. Local development can also use Supabase's local Docker setup.
+
+Windows note: OpenNext does not fully support building on Windows, so local development uses `next dev` (works on Windows) and the Cloudflare build/deploy runs in GitHub Actions on Linux. WSL is an option if you want to test the Cloudflare build locally.
+
+## 9. Implementation decisions (Milestone 1)
+
+| Decision | Why |
+|---|---|
+| `middleware.ts` (Edge runtime) instead of Next.js 16 `proxy.ts` | `proxy.ts` always runs on Node.js, which OpenNext on Cloudflare supports only experimentally. Next.js recommends keeping `middleware` when relying on Edge. The build prints a deprecation notice; this is expected. Revisit when OpenNext marks Node proxy stable. |
+| `cacheComponents` off | OpenNext warns that Cache Components are not fully supported on Cloudflare yet. Pages use classic static/dynamic rendering. |
+| `images.unoptimized: true` | The Next.js image optimiser would need Cloudflare Images (paid). Images are pre-resized on upload instead. |
+| UI components written in the shadcn/ui style on `radix-ui` | The shadcn registry wasn't reachable from the build environment. The result is the same: component source lives in `components/ui`, and `npx shadcn add` can still be used later. |
+| TypeScript 5.9 | Next.js 16.5 scaffolds with TypeScript 5; TypeScript 7 is not adopted yet (risk R4). |
+| Node.js 22 LTS | Matches CI and the Cloudflare build. |
+
+Measured: Cloudflare worker bundle is about 1.2 MiB compressed (free limit 3 MiB).
+
+## 10. Git workflow (founder decision D2)
+
+1. All work happens in the **local project** on feature branches with small, clear commits.
+2. At the end of a milestone (or any change you want saved), I show you what changed.
+3. Only after your approval is it pushed to GitHub and merged into `main` through a pull request with checks.
+4. `main` on GitHub always holds the approved, deployable version.

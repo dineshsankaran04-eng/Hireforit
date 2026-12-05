@@ -1,0 +1,23 @@
+# Changelog
+
+## Milestone 1 — Application foundation (5 Dec 2026, awaiting approval)
+
+- Next.js 16.5 (App Router, React 19.3, TypeScript 5.9 strict) with Tailwind CSS 4.3, ESLint, Prettier.
+- Design tokens in `app/globals.css`; Plus Jakarta Sans self-hosted; 15 UI components; `/design-system` preview page.
+- Responsive shell: top navigation (desktop), bottom navigation (mobile/tablet), Studio and Admin side navigation.
+- Supabase browser, server, admin (service-role) clients and session-refresh middleware; environment validation with Zod.
+- Supabase local project config and baseline migration (`set_updated_at`, search extensions).
+- Security headers; robots.txt; friendly 404 and error pages.
+- Tests: 16 unit tests (Vitest + Testing Library), 14 end-to-end checks (Playwright, mobile + desktop).
+- Cloudflare: OpenNext build and Wrangler config (R2 page cache); GitHub Actions CI.
+- Decisions: Edge `middleware.ts`, Cache Components off, unoptimised images (see ARCHITECTURE.md section 9).
+
+## Milestone 0 — Discovery and planning (5 Dec 2026, awaiting approval)
+
+- Added PRD, architecture, database, security, design system, roadmap and future roadmap documents.
+- Extracted design tokens from the Figma reference (`design/tokens.css`).
+- Decision D1: V1 login is email + Google; phone OTP deferred.
+- Decision D2: local-first workflow; GitHub receives only founder-approved changes.
+- Decision D4: package planner moved into V1 (PRD module 9, `package_options`, `saved_plans`).
+- Decisions D5–D7: Plus Jakarta Sans; fixed city list; experiences publish immediately and auto-hide after 3 reports.
+- Decision D8: zero-spend stack. Supabase Free for data and auth, Cloudflare R2 for images and backups, Workers free tier, no domain yet.

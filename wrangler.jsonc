@@ -1,0 +1,29 @@
+{
+  // Cloudflare Workers configuration (docs/DEPLOYMENT.md).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "hireforit",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [
+    {
+      // Self-reference used by OpenNext caching; must match "name".
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "hireforit",
+    },
+  ],
+  "r2_buckets": [
+    {
+      // Next.js page cache. Create once: npx wrangler r2 bucket create hireforit-opennext-cache
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "hireforit-opennext-cache",
+    },
+    // Milestone 3 adds the "hireforit-media" bucket for images.
+  ],
+  "observability": { "enabled": true },
+  // No "images" binding: Cloudflare Images is a paid product (decision D8).
+}

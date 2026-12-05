@@ -1,1 +1,104 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/*
+ * HireForIt design tokens.
+ * Source of truth for colours, type, spacing, radius and shadows.
+ * Documented in docs/DESIGN_SYSTEM.md. Change a value here and every component follows.
+ */
+:root {
+  /* Brand (sampled from the founder's Figma) */
+  --color-brand-50: #f7f2fa;
+  --color-brand-100: #ece3fb;
+  --color-brand-200: #d0bcff;
+  --color-brand-500: #8731ff;
+  --color-brand-600: #6f1ff0;
+  --color-brand-700: #5a14c9;
+
+  --color-accent-50: #fffbd6;
+  --color-accent-400: #ffee00;
+  --color-accent-500: #ffb800;
+
+  /* Neutrals */
+  --color-ink-900: #000000;
+  --color-ink-800: #1d1b20;
+  --color-ink-500: #575757;
+  --color-ink-300: #a3a3a1;
+  --color-line: #e8e8e6;
+  --color-surface-muted: #f5f5f3;
+  --color-surface: #ffffff;
+
+  /* Feedback */
+  --color-success: #12805c;
+  --color-warning: #b25e00;
+  --color-danger: #d92d20;
+
+  /* Layout */
+  --nav-top-height: 4rem;
+  --nav-bottom-height: 4rem;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: var(--color-brand-50);
+  --color-brand-100: var(--color-brand-100);
+  --color-brand-200: var(--color-brand-200);
+  --color-brand-500: var(--color-brand-500);
+  --color-brand-600: var(--color-brand-600);
+  --color-brand-700: var(--color-brand-700);
+  --color-accent-50: var(--color-accent-50);
+  --color-accent-400: var(--color-accent-400);
+  --color-accent-500: var(--color-accent-500);
+  --color-ink-900: var(--color-ink-900);
+  --color-ink-800: var(--color-ink-800);
+  --color-ink-500: var(--color-ink-500);
+  --color-ink-300: var(--color-ink-300);
+  --color-line: var(--color-line);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-surface: var(--color-surface);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+
+  /* Type scale: 12 / 14 / 16 / 18 / 22 / 28 / 36 / 48 */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Shadows (the design is mostly flat) */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.12);
+
+  /* Breakpoints: sm 640, md 768, lg 1024, xl 1280 (Tailwind defaults) */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-surface font-sans text-base text-ink-800 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-bold tracking-tight text-ink-900;
+  }
+}
