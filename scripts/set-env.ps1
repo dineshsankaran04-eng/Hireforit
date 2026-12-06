@@ -8,7 +8,7 @@ Add-Type -AssemblyName System.Drawing
 
 $root = Split-Path -Parent $PSScriptRoot
 $envFile = Join-Path $root '.env.local'
-$supabaseUrl = 'https://lsbdjggxjpcavwckskhu.supabase.co'
+$supabaseUrl = 'https://ljxpkullrecfucnxujtp.supabase.co'
 
 # Keep existing keys unless new ones are entered.
 $existingSecret = ''
