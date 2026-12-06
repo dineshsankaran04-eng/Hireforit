@@ -10,11 +10,14 @@ $root = Split-Path -Parent $PSScriptRoot
 $envFile = Join-Path $root '.env.local'
 $supabaseUrl = 'https://lsbdjggxjpcavwckskhu.supabase.co'
 
-# Keep an existing service-role key unless a new one is entered.
+# Keep existing keys unless new ones are entered.
 $existingSecret = ''
+$existingPublishable = ''
 if (Test-Path $envFile) {
   $m = Select-String -Path $envFile -Pattern '^SUPABASE_SERVICE_ROLE_KEY=(.*)$'
   if ($m) { $existingSecret = $m.Matches[0].Groups[1].Value.Trim() }
+  $m = Select-String -Path $envFile -Pattern '^NEXT_PUBLIC_SUPABASE_ANON_KEY=(.*)$'
+  if ($m) { $existingPublishable = $m.Matches[0].Groups[1].Value.Trim() }
 }
 
 $form = New-Object Windows.Forms.Form
@@ -41,10 +44,11 @@ function Add-Box($y) {
   return $b
 }
 
-Add-Label 'Publishable key (required, starts with sb_publishable_ or eyJ):' 16
+$pubHint = if ($existingPublishable) { 'leave blank to keep the saved one' } else { 'required, starts with sb_publishable_ or eyJ' }
+Add-Label ("Publishable key ($pubHint):") 16
 $pubBox = Add-Box 38
-$secretHint = if ($existingSecret) { ' - leave blank to keep the saved one' } else { ' - may be left blank' }
-Add-Label ("Secret / service_role key (optional$secretHint):") 76
+$secretHint = if ($existingSecret) { 'leave blank to keep the saved one' } else { 'starts with sb_secret_ or eyJ' }
+Add-Label ("Secret / service_role key ($secretHint):") 76
 $secBox = Add-Box 98
 
 $show = New-Object Windows.Forms.CheckBox
@@ -79,6 +83,7 @@ $form.Controls.Add($cancel)
 
 $ok.Add_Click({
   $p = $pubBox.Text.Trim()
+  if (-not $p) { $p = $existingPublishable }
   $s = $secBox.Text.Trim()
   if (-not ($p.StartsWith('sb_publishable_') -or $p.StartsWith('eyJ'))) {
     $err.Text = 'The publishable key should start with sb_publishable_ or eyJ.'
@@ -103,6 +108,7 @@ if ($result -ne [Windows.Forms.DialogResult]::OK) {
 }
 
 $publishable = $pubBox.Text.Trim()
+if (-not $publishable) { $publishable = $existingPublishable }
 $secret = $secBox.Text.Trim()
 if (-not $secret) { $secret = $existingSecret }
 
