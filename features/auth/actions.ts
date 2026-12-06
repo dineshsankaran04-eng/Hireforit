@@ -87,8 +87,11 @@ export async function signInWithGoogle(formData: FormData): Promise<void> {
   redirect(data.url);
 }
 
+/**
+ * Ends the session and clears the auth cookies. Called through `useSignOut`, which then
+ * reloads the page so every client component (header, menus) starts signed out.
+ */
 export async function signOut(): Promise<void> {
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();
-  redirect("/");
 }

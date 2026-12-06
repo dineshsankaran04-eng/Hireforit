@@ -12,12 +12,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { loginHref } from "@/lib/auth/safe-next";
-import { signOut } from "../actions";
 import { useClientSession } from "../use-session";
+import { useSignOut } from "../use-sign-out";
 
 /** Header account control: "Sign in" for visitors, a menu for signed-in people. */
 export function AccountMenu() {
   const session = useClientSession();
+  const { signOut, pending: signingOut } = useSignOut();
   const pathname = usePathname();
 
   if (session.status !== "signed-in") {
@@ -58,13 +59,10 @@ export function AccountMenu() {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <form action={signOut}>
-          <DropdownMenuItem asChild>
-            <button type="submit" className="w-full">
-              <LogOut /> Sign out
-            </button>
-          </DropdownMenuItem>
-        </form>
+        {/* onSelect, not a <form>: the menu unmounts on select, which would cancel a form submit. */}
+        <DropdownMenuItem disabled={signingOut} onSelect={signOut}>
+          <LogOut /> Sign out
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
