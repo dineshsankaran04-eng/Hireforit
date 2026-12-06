@@ -28,7 +28,7 @@ select is((select full_name from public.profiles where id = '22222222-2222-2222-
 
 -- Anonymous visitor ----------------------------------------------------------
 set local role anon;
-select is((select count(*) from public.profiles)::int, 0, 'anon cannot read profiles');
+select throws_ok($$ select count(*) from public.profiles $$, '42501', null, 'anon cannot read profiles');
 select ok((select count(*) from public.categories) >= 10, 'anon can read categories');
 select ok((select count(*) from public.cities) >= 12, 'anon can read cities');
 select is((select count(*) from public.creator_profiles)::int, 0, 'anon cannot see draft creator profiles');

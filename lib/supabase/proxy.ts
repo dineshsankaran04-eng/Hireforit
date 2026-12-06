@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getPublicEnv } from "@/lib/config/env";
+import { strayAuthCodeRedirect } from "@/lib/auth/stray-code";
 
 /**
  * Refreshes the Supabase session cookie on each request so that server
@@ -8,6 +9,9 @@ import { getPublicEnv } from "@/lib/config/env";
  * decisions; those happen in server code and in the database (RLS).
  */
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
+  const stray = strayAuthCodeRedirect(request.nextUrl);
+  if (stray) return NextResponse.redirect(stray);
+
   let response = NextResponse.next({ request });
   const env = getPublicEnv();
 
