@@ -25,7 +25,11 @@ describe("environment validation", () => {
   it("allows the service role key to be absent but not too short", () => {
     expect(parseServerEnv({})).toEqual({ SUPABASE_SERVICE_ROLE_KEY: undefined });
     expect(() => parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: "short" })).toThrow();
-    expect(parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: "" })).toEqual({ SUPABASE_SERVICE_ROLE_KEY: undefined });
-    expect(parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: "   " })).toEqual({ SUPABASE_SERVICE_ROLE_KEY: undefined });
+    expect(parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: "" })).toEqual({
+      SUPABASE_SERVICE_ROLE_KEY: undefined,
+    });
+    expect(parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: "   " })).toEqual({
+      SUPABASE_SERVICE_ROLE_KEY: undefined,
+    });
   });
 });

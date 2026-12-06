@@ -18,12 +18,13 @@ export function useClientSession(): ClientSession {
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
     let active = true;
-    supabase.auth.getUser().then(({ data }) => {
+    // getSession reads the cookie locally (no network call), which is enough for
+    // choosing what the header shows; the server verifies the session itself.
+    supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
+      const user = data.session?.user;
       setSession(
-        data.user
-          ? { status: "signed-in", userId: data.user.id, email: data.user.email ?? null }
-          : { status: "signed-out" },
+        user ? { status: "signed-in", userId: user.id, email: user.email ?? null } : { status: "signed-out" },
       );
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {

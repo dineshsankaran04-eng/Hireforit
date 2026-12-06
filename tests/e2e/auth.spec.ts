@@ -31,6 +31,22 @@ test.describe("authentication", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
+  test("signing out from the header account menu works", async ({ page }) => {
+    await page.goto("/login");
+    await completeEmailSignIn(page, uniqueEmail("menu"));
+    await expect(page).toHaveURL(/\/onboarding/);
+    await page.getByLabel("What's your full name").fill("Menu Test");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    await page.getByRole("button", { name: "Account menu" }).first().click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("link", { name: "Sign in" }).first()).toBeVisible();
+    await page.goto("/account");
+    await expect(page).toHaveURL(/\/login/);
+  });
+
   test("a wrong code is rejected", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(uniqueEmail("wrong"));

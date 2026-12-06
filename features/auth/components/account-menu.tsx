@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { LayoutDashboard, LogOut, User } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,13 +13,27 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { loginHref } from "@/lib/auth/safe-next";
-import { signOut } from "../actions";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useClientSession } from "../use-session";
 
 /** Header account control: "Sign in" for visitors, a menu for signed-in people. */
 export function AccountMenu() {
   const session = useClientSession();
   const pathname = usePathname();
+  const router = useRouter();
+  const [signingOut, startSignOut] = useTransition();
+
+  // Signs out in the browser so the header updates at once, then reloads server
+  // data. (A <form> inside the menu never submitted: choosing an item closes and
+  // unmounts the menu before the form can post.)
+  function handleSignOut(event: Event) {
+    event.preventDefault();
+    startSignOut(async () => {
+      await createSupabaseBrowserClient().auth.signOut();
+      router.replace("/");
+      router.refresh();
+    });
+  }
 
   if (session.status !== "signed-in") {
     return (
@@ -58,13 +73,9 @@ export function AccountMenu() {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <form action={signOut}>
-          <DropdownMenuItem asChild>
-            <button type="submit" className="w-full">
-              <LogOut /> Sign out
-            </button>
-          </DropdownMenuItem>
-        </form>
+        <DropdownMenuItem onSelect={handleSignOut} disabled={signingOut}>
+          <LogOut /> {signingOut ? "Signing out…" : "Sign out"}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
