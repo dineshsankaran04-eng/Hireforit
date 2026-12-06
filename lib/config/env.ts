@@ -37,9 +37,14 @@ export function parsePublicEnv(source: Record<string, string | undefined>): Publ
   return result.data;
 }
 
+/** A blank line in .env.local (KEY=) means "not set", not an invalid value. */
+function blankToUndefined(value: string | undefined): string | undefined {
+  return value?.trim() ? value.trim() : undefined;
+}
+
 export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
   const result = serverSchema.safeParse({
-    SUPABASE_SERVICE_ROLE_KEY: source.SUPABASE_SERVICE_ROLE_KEY,
+    SUPABASE_SERVICE_ROLE_KEY: blankToUndefined(source.SUPABASE_SERVICE_ROLE_KEY),
   });
   if (!result.success) {
     throw new Error(`Invalid server environment variables:\n${formatIssues(result.error)}`);
