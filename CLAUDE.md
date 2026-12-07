@@ -4,7 +4,7 @@ Guidance for AI coding agents and developers. Also read `AGENTS.md` (Next.js 16 
 
 ## Current milestone
 
-Milestone 2 (authentication and user management) built, awaiting founder approval and connection to the founder's Supabase project. Next: Milestone 3 (creator ecosystem). Do not start it until approved.
+Milestone 2 (authentication and user management) approved on 7 Dec 2026 and connected to the hosted Supabase project `hireforit-dev` (Mumbai) with email and Google sign-in. Next: Milestone 3 (creator ecosystem). Do not start it until the founder says so.
 
 ## Read first
 
@@ -19,6 +19,7 @@ Milestone 2 (authentication and user management) built, awaiting founder approva
 - Package planner is in V1; prices are always recomputed on the server.
 - No payments, bookings, calendars, chat or other out-of-scope features. Ideas go to `docs/FUTURE_ROADMAP.md`.
 - Every table has RLS, with pgTAP tests in `supabase/tests`. Every write is a server action: Zod → `getActiveAccount()`/guards in `lib/auth` → permission check → write.
+- Every new table states its grants to `anon`, `authenticated` and `service_role` in its migration (hosted projects have no default grants).
 - After a migration, regenerate types: `npm run db:types`.
 - Service-role client only via `lib/supabase/admin.ts`, server-side.
 - Use tokens (`app/globals.css`) and `components/ui`; don't hardcode colours or duplicate components.

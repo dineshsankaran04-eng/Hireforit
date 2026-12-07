@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { LayoutDashboard, LogOut, User } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,27 +12,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { loginHref } from "@/lib/auth/safe-next";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useClientSession } from "../use-session";
+import { useSignOut } from "../use-sign-out";
 
 /** Header account control: "Sign in" for visitors, a menu for signed-in people. */
 export function AccountMenu() {
   const session = useClientSession();
+  const { signOut, pending: signingOut } = useSignOut();
   const pathname = usePathname();
-  const router = useRouter();
-  const [signingOut, startSignOut] = useTransition();
-
-  // Signs out in the browser so the header updates at once, then reloads server
-  // data. (A <form> inside the menu never submitted: choosing an item closes and
-  // unmounts the menu before the form can post.)
-  function handleSignOut(event: Event) {
-    event.preventDefault();
-    startSignOut(async () => {
-      await createSupabaseBrowserClient().auth.signOut();
-      router.replace("/");
-      router.refresh();
-    });
-  }
 
   if (session.status !== "signed-in") {
     return (
@@ -73,8 +59,9 @@ export function AccountMenu() {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={handleSignOut} disabled={signingOut}>
-          <LogOut /> {signingOut ? "Signing out…" : "Sign out"}
+        {/* onSelect, not a <form>: the menu unmounts on select, which would cancel a form submit. */}
+        <DropdownMenuItem disabled={signingOut} onSelect={signOut}>
+          <LogOut /> Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

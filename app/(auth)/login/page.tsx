@@ -15,7 +15,9 @@ const errors: Record<string, string> = {
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = safeNextPath(typeof params.next === "string" ? params.next : undefined);
-  if (await getCurrentAccount()) redirect(next);
+  const account = await getCurrentAccount();
+  // Already signed in: new people finish onboarding first, like after a fresh sign-in.
+  if (account) redirect(account.onboarded ? next : `/onboarding?next=${encodeURIComponent(next)}`);
 
   const errorKey = typeof params.error === "string" ? params.error : undefined;
   return (

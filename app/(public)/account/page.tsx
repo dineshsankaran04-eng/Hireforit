@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LayoutDashboard, LogOut, Pencil, Sparkles } from "lucide-react";
+import { LayoutDashboard, Pencil, Sparkles } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
-import { signOut } from "@/features/auth/actions";
+import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { listCities } from "@/features/onboarding/queries";
 import { requireOnboardedAccount } from "@/lib/auth/guards";
 
@@ -77,11 +77,7 @@ export default async function AccountPage() {
           </CardBody>
         </Card>
 
-        <form action={signOut}>
-          <Button type="submit" variant="ghost">
-            <LogOut /> Sign out
-          </Button>
-        </form>
+        <SignOutButton />
       </div>
     </Container>
   );

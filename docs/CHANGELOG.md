@@ -1,6 +1,6 @@
 # Changelog
 
-## Milestone 2 — Authentication and user management (5 Dec 2026, awaiting approval)
+## Milestone 2 — Authentication and user management (approved 7 Dec 2026)
 
 - Sign in with Google, or email with a 6-digit code / one-tap link (branded email template). No passwords.
 - Login page, sign-in dialog for protected actions (`ProtectedAction`), header account menu, sign-out.
@@ -11,6 +11,9 @@
 - Rate limiting for sign-in emails, code checks and creator sign-ups.
 - Tests: 24 RLS checks (pgTAP), 38 unit tests, 30 browser tests (mobile + desktop) incl. full email-code sign-in. CI runs Supabase locally for these.
 - Removed: password sign-in from the plan (email codes are simpler and safer).
+- Hosted setup (6–7 Dec): Supabase project `hireforit-dev` in Mumbai; Google sign-in (Google Cloud project `hireforit`, testing mode). Until a custom SMTP service is added, Supabase sends its default "Log In" link email.
+- Fixes found on the hosted project: explicit table grants (new Supabase projects no longer grant API roles by default); signed-in visitors on /login are sent to onboarding if unfinished; a sign-in code landing on the home page is routed through /auth/callback; sign-out works from the header menu (the dropdown used to cancel the form); a blank service-role key no longer crashes the app; the header reads the session locally.
+- `npm run env:setup` (Windows): prompts for Supabase keys in a dialog and writes `.env.local` without showing them.
 
 ## Milestone 1 — Application foundation (5 Dec 2026, awaiting approval)
 

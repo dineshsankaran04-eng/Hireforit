@@ -11,6 +11,7 @@ Status: Milestone 2. Built so far (migrations in `supabase/migrations/`): `citie
 - Soft delete (`deleted_at`) only where content may need to be restored or kept for moderation: creator profiles, portfolio items, services, feedback posts.
 - Money stored as whole rupees in `integer` (`starting_price_inr`), displayed as "Starting from ₹X".
 - Row Level Security (RLS) is **on for every table**. No table is readable or writable unless a policy allows it.
+- Every table also states its **grants** to `anon`, `authenticated` and `service_role` explicitly in its migration. Newer hosted Supabase projects don't grant these by default, so a table without grants returns "permission denied" even when RLS would allow the row (see `20261206100000_explicit_grants.sql`).
 - Brief entity `users` is implemented as `profiles`, one row per Supabase `auth.users` account, because Supabase keeps login data in its own protected `auth` schema.
 
 ## 2. Entity relationship diagram
