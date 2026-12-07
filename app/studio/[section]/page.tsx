@@ -4,9 +4,6 @@ import { studioNav } from "@/components/navigation/nav-items";
 
 /** Which milestone builds each Studio section (docs/ROADMAP.md). */
 const plannedMilestone: Record<string, number> = {
-  profile: 3,
-  portfolio: 3,
-  services: 3,
   experiences: 6,
   notifications: 6,
   analytics: 7,
@@ -14,7 +11,9 @@ const plannedMilestone: Record<string, number> = {
 };
 
 export function generateStaticParams() {
-  return studioNav.filter((i) => i.href !== "/studio").map((i) => ({ section: i.href.split("/").pop()! }));
+  return studioNav
+    .filter((i) => i.href.split("/").pop()! in plannedMilestone)
+    .map((i) => ({ section: i.href.split("/").pop()! }));
 }
 
 export default async function StudioSectionPage({ params }: PageProps<"/studio/[section]">) {

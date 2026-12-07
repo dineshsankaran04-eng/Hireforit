@@ -1,24 +1,24 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, fieldBase } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
-import type { ActionResult } from "@/lib/utils/action-result";
+import { useActionForm } from "@/lib/utils/use-action-form";
 import type { Option } from "@/features/onboarding/queries";
 import { startCreatorProfile } from "../actions";
 import { slugify } from "../slug";
 
 export function StartCreatorForm({ cities, defaultCityId }: { cities: Option[]; defaultCityId: string }) {
-  const [state, action, pending] = useActionState<ActionResult, FormData>(startCreatorProfile, { ok: true });
+  const { state, action, onSubmit, pending } = useActionForm(startCreatorProfile);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
   const errors = state.ok ? undefined : state.fieldErrors;
 
   return (
-    <form action={action} className="flex flex-col gap-6" noValidate>
+    <form action={action} onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
       <Field
         id="cr-name"
         label="Creator or business name"

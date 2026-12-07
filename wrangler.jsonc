@@ -22,7 +22,12 @@
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "hireforit-opennext-cache",
     },
-    // Milestone 3 adds the "hireforit-media" bucket for images.
+    {
+      // Images (portfolio, avatars, service covers). Create once:
+      // npx wrangler r2 bucket create hireforit-media, then allow public access (docs/DEPLOYMENT.md).
+      "binding": "MEDIA",
+      "bucket_name": "hireforit-media",
+    },
   ],
   "observability": { "enabled": true },
   // No "images" binding: Cloudflare Images is a paid product (decision D8).

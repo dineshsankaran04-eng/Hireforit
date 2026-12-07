@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
   // fully support them yet. Revisit when it does (docs/ARCHITECTURE.md).
   cacheComponents: false,
   poweredByHeader: false,
+  experimental: {
+    // Resized images are posted to server actions (display ≤ 3 MB + thumbnail).
+    serverActions: { bodySizeLimit: "4mb" },
+  },
   images: {
     // Images are resized before upload and served from Cloudflare R2.
     // The built-in optimiser would need a paid service on Cloudflare, so it is off.

@@ -34,5 +34,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // Uploads go to a local folder during tests (lib/media/store.ts).
+    env: { MEDIA_DRIVER: "filesystem" },
   },
 });

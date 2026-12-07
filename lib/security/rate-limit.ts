@@ -10,6 +10,9 @@ export const rateRules = {
   loginPerIp: { max: 20, windowSeconds: 60 * 60 },
   verifyPerEmail: { max: 10, windowSeconds: 15 * 60 },
   creatorCreatePerUser: { max: 5, windowSeconds: 24 * 60 * 60 },
+  uploadsPerUser: { max: 60, windowSeconds: 60 * 60 },
+  contactRevealPerUser: { max: 30, windowSeconds: 60 * 60 },
+  studioWritesPerUser: { max: 300, windowSeconds: 60 * 60 },
 } satisfies Record<string, RateRule>;
 
 /**
