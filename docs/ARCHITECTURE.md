@@ -83,10 +83,12 @@ Built in Milestone 2.
 
 ## 6. Images
 
-- Stored in **Cloudflare R2** (decision D8). One public bucket `hireforit-media` with prefixes `avatars/`, `portfolio/`, `experiences/` for processed images, and one private bucket for originals and backups.
-- Upload flow: browser asks a server action for permission → server checks the user, ownership and limits → returns a short-lived signed upload URL for a random key → browser uploads → server verifies and records the image in the database. Because R2 doesn't know about Supabase users, **all ownership checks happen in the server action**, and the database row (protected by RLS) is the source of truth.
-- Server validates real file type (magic bytes, not the extension), size (≤10 MB), and ownership, then produces resized WebP derivatives (thumbnail ~400px, display ~1200px) and stores width/height so masonry can reserve space without layout jumps.
-- Resizing happens **in the browser before upload** (to WebP thumbnail and display sizes), and the server validates the result. This keeps image processing free. Revisit if quality suffers (risk R6).
+- Stored in **Cloudflare R2** (decision D8): public bucket `hireforit-media`, bound to the Worker as `MEDIA`. Keys are random and grouped by kind and creator: `avatars/`, `portfolio/`, `services/` (`experiences/` in Milestone 6), e.g. `portfolio/<creatorId>/<uuid>-d.webp` (display) and `-t.webp` (thumbnail).
+- **Upload flow (built in Milestone 3):** the browser resizes the photo (`lib/media/resize.ts`: display ≤1600 px, thumbnail ≤600 px; avatars cropped square ≤512 px) and re-encodes it to WebP (JPEG on Safari, which can't encode WebP). Re-encoding drops EXIF, including GPS location. The two files are posted to a server action, which checks the account and ownership and applies a rate limit (60 uploads an hour). It then reads the real format and pixel size from the bytes (`lib/media/image-info.ts`; only WebP/JPEG, size caps 3 MB and 512 KB) and writes both files through the R2 binding. Only then is the database row inserted; if that fails, the files are deleted.
+- No R2 API keys exist anywhere: the Worker's binding is the only writer, so there is nothing to leak. All ownership checks happen in the server action, and the database row (protected by RLS) is the source of truth.
+- **Serving:** in production, images load straight from the public bucket address (`NEXT_PUBLIC_MEDIA_BASE_URL`), so they don't count against Worker requests. Locally there is no bucket; files go to `.media/` and the app serves them at `/media/...` (`lib/media/store.ts`). Browser tests set `MEDIA_DRIVER=filesystem`.
+- When a creator removes a photo, its files are deleted from storage; the row is soft-deleted for moderation history.
+- Phone and WhatsApp numbers are never put in page HTML; a server action hands out the `tel:` / `wa.me` link to signed-in people (logging of these contact intents arrives in Milestone 4).
 
 ## 7. Sitemap
 

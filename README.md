@@ -28,6 +28,7 @@ To sign in you need Supabase: either your free hosted project (see [docs/DEPLOYM
 | `npm run format`                | Auto-format all files                                                                                   |
 | `npm run db:start` / `db:reset` | Local Supabase (needs Docker Desktop), apply migrations and seed                                        |
 | `npm run db:new <name>`         | Create a new database migration                                                                         |
+| `npm run db:seed-media`         | Copy demo creator images into `.media/` (after `db:reset`)                                              |
 | `npm run cf:build`              | Build for Cloudflare (runs in CI; on Windows use WSL)                                                   |
 
 ## Project layout

@@ -24,7 +24,7 @@ Optional for testing the Cloudflare build: **WSL** (Ubuntu), because OpenNext's 
 
 The app refuses to start with a clear message if a required value is missing or malformed (`lib/config/env.ts`).
 
-## 3. Supabase (Milestone 2)
+## 3. Supabase (Milestones 2–3)
 
 ### Create the project (founder)
 1. Sign up at supabase.com (GitHub sign-in is easiest). Create project `hireforit-dev`, region **Mumbai (ap-south-1)**. Save the database password in a password manager.
@@ -51,6 +51,10 @@ After signing in once, run in Supabase → SQL editor:
 
 ### Local database (optional, developers)
 Needs Docker Desktop. `npm run db:start` runs Supabase locally with a test mail inbox at http://127.0.0.1:54324 (sign-in codes appear there). Browser tests for sign-in use it.
+`npm run db:reset` loads 12 demo creators (`supabase/seed.sql`); run `npm run db:seed-media` once to copy their placeholder images into `.media/`. Demo sign-ins: `creator1@demo.test` … `creator12@demo.test`, `customer1@demo.test` …, `admin@demo.test` (codes arrive in the local inbox).
+
+### Images in development
+Uploads in `npm run dev` are stored in the `.media/` folder in the project and served at `/media/…`. Nothing needs setting up. Cloudflare R2 is only needed when the site is deployed (section 5).
 
 ## 4. Migrations workflow
 
@@ -64,7 +68,7 @@ Migrations are never edited after they reach production; write a new one instead
 ## 5. Cloudflare (Milestone 8)
 
 1. Free Cloudflare account; `npx wrangler login`.
-2. `npx wrangler r2 bucket create hireforit-opennext-cache` (and `hireforit-media` in Milestone 3).
+2. `npx wrangler r2 bucket create hireforit-opennext-cache` and `npx wrangler r2 bucket create hireforit-media`. In the dashboard, open `hireforit-media` → Settings → Public access → allow the r2.dev address (or connect a custom domain later), and set `NEXT_PUBLIC_MEDIA_BASE_URL` to that address. No R2 API keys are needed: the app writes through the Worker binding `MEDIA` (wrangler.jsonc).
 3. Add secrets: `npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY`.
 4. `npm run cf:deploy` (from WSL or CI). The site appears at `https://hireforit.<account>.workers.dev`.
 5. A GitHub Actions deploy job, nightly database backup and keep-alive ping are added in Milestone 8.
