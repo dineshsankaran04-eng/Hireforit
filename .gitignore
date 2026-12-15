@@ -56,3 +56,6 @@ next-env.d.ts
 # supabase local
 supabase/.temp/
 supabase/.branches/
+
+# Local image store (development and browser tests)
+/.media/

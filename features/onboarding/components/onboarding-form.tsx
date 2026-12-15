@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Field } from "@/components/ui/field";
 import { Input, fieldBase } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
-import type { ActionResult } from "@/lib/utils/action-result";
+import { useActionForm } from "@/lib/utils/use-action-form";
 import { saveOnboarding } from "../actions";
 import type { Option } from "../queries";
 
@@ -19,12 +19,12 @@ type Props = {
 
 /** Short onboarding from the designs: name, interests, city. Only the name is required. */
 export function OnboardingForm({ next, cities, categories, defaults }: Props) {
-  const [state, action, pending] = useActionState<ActionResult, FormData>(saveOnboarding, { ok: true });
+  const { state, action, onSubmit, pending } = useActionForm(saveOnboarding);
   const [picked, setPicked] = useState<string[]>(defaults.interests);
   const errors = state.ok ? undefined : state.fieldErrors;
 
   return (
-    <form action={action} className="flex flex-col gap-8" noValidate>
+    <form action={action} onSubmit={onSubmit} className="flex flex-col gap-8" noValidate>
       <input type="hidden" name="next" value={next} />
       {picked.map((id) => (
         <input key={id} type="hidden" name="interests" value={id} />

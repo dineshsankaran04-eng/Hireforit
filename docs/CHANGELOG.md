@@ -1,5 +1,16 @@
 # Changelog
 
+## Milestone 3 — Creator ecosystem (7 Dec 2026, awaiting approval)
+
+- Studio: profile editor (photo, intro, city, phone, WhatsApp, categories, specialties, starting price), portfolio (multi-photo upload, captions, reorder, remove), services with cover photos, packages (inclusions) and planner options (durations and add-ons), linked portfolio photos.
+- Publish checklist on the Studio overview and profile page; the database refuses to publish an incomplete profile.
+- Public creator page `/creator/{slug}` with SEO metadata, portfolio, services and packages; owners see a draft preview; Call and WhatsApp behind sign-in (numbers never in the page HTML).
+- Images resized and stripped of location data in the browser, re-checked on the server, stored in Cloudflare R2 (local folder in development).
+- Database: creator categories, portfolio items, services, packages, package options, service photo links; search vector; per-creator limits; RLS for all (30 new checks).
+- Demo data: 12 demo creators with placeholder images (local only).
+- Fixes: forms keep what you typed after an error (including onboarding); Studio/Admin menu no longer makes pages scroll sideways on phones.
+- Tests: 54 RLS checks, 48 unit tests, 40 browser tests (mobile + desktop) including the full creator journey.
+
 ## Milestone 2 — Authentication and user management (approved 7 Dec 2026)
 
 - Sign in with Google, or email with a 6-digit code / one-tap link (branded email template). No passwords.

@@ -1,6 +1,6 @@
 # HireForIt Development Roadmap, Risks and Costs
 
-Status: Milestone 2 built. Each milestone ends with a demo, a test report and a stop for founder approval. Nothing is pushed to GitHub without approval.
+Status: Milestone 3 built, awaiting approval. Each milestone ends with a demo, a test report and a stop for founder approval. Nothing is pushed to GitHub without approval.
 
 ## 1. Milestones
 
@@ -9,7 +9,7 @@ Status: Milestone 2 built. Each milestone ends with a demo, a test report and a 
 | 0 | Discovery & planning | These documents, tokens, sitemap, ERD | Answer open questions |
 | 1 | Foundation | App runs on your PC with the purple design system, navigation shell, empty pages, tests running | Create free Supabase and Cloudflare accounts; install Node.js 22 LTS and Git on your PC |
 | 2 | Authentication & users | Sign in with email or Google, onboarding, protected actions, login dialog, role checks | Google Cloud OAuth client (free); SMTP provider account (free tier) |
-| 3 | Creator ecosystem | Creator onboarding, profile, portfolio uploads (to R2), services, packages and planner options, public profile page | Turn on R2 in Cloudflare (free tier; Cloudflare may ask for a card on file even though nothing is charged within the free limits) |
+| 3 | Creator ecosystem | Creator onboarding, profile, portfolio uploads (to R2), services, packages and planner options, public profile page | None until deployment: images are stored locally in development; the R2 bucket is created in Milestone 8 |
 | 4 | Customer discovery | Home, categories, search with filters, profile and service pages, **package planner and My plans**, Call/WhatsApp, SEO | — |
 | 5 | Explore | Pinterest-style masonry, infinite scroll, image detail, related content | — |
 | 6 | Community experiences | Post experiences, tag creators, consent, reports, notifications | — |

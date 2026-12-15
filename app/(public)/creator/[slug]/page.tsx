@@ -1,0 +1,224 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { Clock, MapPin } from "lucide-react";
+import { Container } from "@/components/layout/container";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody } from "@/components/ui/card";
+import { ImageFrame } from "@/components/ui/image-frame";
+import { Price } from "@/components/ui/price";
+import { ContactButtons } from "@/features/creators/components/contact-buttons";
+import { getCreatorPage } from "@/features/creators/queries";
+import { getCurrentAccount } from "@/lib/auth/session";
+import { absoluteUrl } from "@/lib/config/site-url";
+import { formatInr, fromPrice } from "@/lib/format/price";
+import { mediaUrl } from "@/lib/media/url";
+
+function formatDuration(minutes: number): string {
+  if (minutes % 1440 === 0) return `${minutes / 1440} ${minutes === 1440 ? "day" : "days"}`;
+  if (minutes % 60 === 0) return `${minutes / 60} ${minutes === 60 ? "hour" : "hours"}`;
+  return `${minutes} minutes`;
+}
+
+export async function generateMetadata({ params }: PageProps<"/creator/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const creator = await getCreatorPage(slug);
+  if (!creator) return { title: "Creator not found" };
+  const category = creator.categories[0]?.name;
+  const title = [creator.display_name, category, creator.city?.name].filter(Boolean).join(" · ");
+  const description =
+    creator.bio?.slice(0, 160) ?? `${creator.display_name} on HireForIt. See portfolio, services and prices.`;
+  const image = mediaUrl(creator.portfolio[0]?.image_path ?? creator.avatar_path);
+  return {
+    title,
+    description,
+    alternates: { canonical: absoluteUrl(`/creator/${creator.slug}`) },
+    robots: creator.status === "published" ? undefined : { index: false },
+    openGraph: {
+      title,
+      description,
+      type: "profile",
+      url: absoluteUrl(`/creator/${creator.slug}`),
+      images: image ? [{ url: image.startsWith("/") ? absoluteUrl(image) : image }] : undefined,
+    },
+  };
+}
+
+export default async function CreatorPage({ params }: PageProps<"/creator/[slug]">) {
+  const { slug } = await params;
+  const creator = await getCreatorPage(slug);
+  if (!creator) notFound();
+  const account = await getCurrentAccount();
+  const isOwner = account?.id === creator.owner_id;
+  const avatar = mediaUrl(creator.avatar_path);
+
+  return (
+    <Container className="flex flex-col gap-10 py-6 lg:py-10">
+      {creator.status !== "published" ? (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg bg-accent-50 p-4 text-sm">
+          <strong>Preview.</strong> Only you can see this page until you publish it.
+          <Button asChild size="sm" variant="secondary" className="ml-auto">
+            <Link href="/studio">Back to studio</Link>
+          </Button>
+        </div>
+      ) : null}
+
+      <header className="flex flex-col gap-6 md:flex-row md:items-start">
+        <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-50 text-4xl font-bold text-brand-500">
+          {avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element -- pre-resized image (see ImageFrame)
+            <img src={avatar} alt={creator.display_name} className="size-full object-cover" />
+          ) : (
+            creator.display_name.charAt(0).toUpperCase()
+          )}
+        </div>
+        <div className="flex flex-1 flex-col gap-3">
+          <h1 className="text-3xl">{creator.display_name}</h1>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-ink-500">
+            {creator.city ? (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="size-4" aria-hidden /> {creator.city.name}
+              </span>
+            ) : null}
+            {creator.categories.map((c) => (
+              <Badge key={c!.slug} tone="brand">
+                {c!.name}
+              </Badge>
+            ))}
+          </div>
+          {creator.starting_price_inr !== null ? <Price amount={creator.starting_price_inr} /> : null}
+          {creator.bio ? <p className="max-w-2xl whitespace-pre-line text-ink-800">{creator.bio}</p> : null}
+          {creator.specialties.length ? (
+            <ul className="flex flex-wrap gap-2" aria-label="Specialties">
+              {creator.specialties.map((s) => (
+                <li key={s} className="rounded-full bg-surface-muted px-3 py-1 text-sm">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {isOwner ? (
+            <Button asChild variant="secondary" className="self-start">
+              <Link href="/studio/profile">Edit profile</Link>
+            </Button>
+          ) : creator.status === "published" ? (
+            <ContactButtons
+              creatorId={creator.id}
+              hasPhone={creator.hasPhone}
+              hasWhatsapp={creator.hasWhatsapp}
+            />
+          ) : null}
+          <p className="text-xs text-ink-500">
+            No payment is collected on HireForIt. Contacting a creator does not confirm a booking.
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="portfolio-heading" className="flex flex-col gap-4">
+        <h2 id="portfolio-heading" className="text-2xl">
+          Portfolio
+        </h2>
+        {creator.portfolio.length ? (
+          <ul className="columns-2 gap-3 md:columns-3 xl:columns-4 [&>li]:mb-3">
+            {creator.portfolio.map((p, i) => (
+              <li key={p.id} className="break-inside-avoid">
+                <figure className="flex flex-col gap-1">
+                  <a href={mediaUrl(p.image_path)!} target="_blank" rel="noopener">
+                    <ImageFrame
+                      src={mediaUrl(p.thumb_path)!}
+                      alt={p.caption ?? `${creator.display_name}, portfolio photo ${i + 1}`}
+                      width={p.width}
+                      height={p.height}
+                      priority={i < 4}
+                    />
+                  </a>
+                  {p.caption ? <figcaption className="text-sm text-ink-500">{p.caption}</figcaption> : null}
+                </figure>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-ink-500">No photos yet.</p>
+        )}
+      </section>
+
+      <section aria-labelledby="services-heading" className="flex flex-col gap-4">
+        <h2 id="services-heading" className="text-2xl">
+          Services
+        </h2>
+        {creator.services.length ? (
+          <div className="flex flex-col gap-6">
+            {creator.services.map((s) => (
+              <Card key={s.id} id={`service-${s.slug}`}>
+                <CardBody className="gap-5">
+                  <div className="flex flex-col gap-4 md:flex-row">
+                    {s.cover_path ? (
+                      <ImageFrame
+                        src={mediaUrl(s.cover_path)!}
+                        alt=""
+                        ratio="4/3"
+                        className="md:w-64 md:shrink-0"
+                      />
+                    ) : null}
+                    <div className="flex flex-col gap-2">
+                      <h3 className="text-xl">{s.name}</h3>
+                      <Price amount={s.starting_price_inr} />
+                      {s.duration_minutes ? (
+                        <span className="inline-flex items-center gap-1 text-sm text-ink-500">
+                          <Clock className="size-4" aria-hidden /> About {formatDuration(s.duration_minutes)}
+                        </span>
+                      ) : null}
+                      {s.description ? (
+                        <p className="whitespace-pre-line text-ink-800">{s.description}</p>
+                      ) : null}
+                    </div>
+                  </div>
+                  {s.packages.length ? (
+                    <ul
+                      className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+                      aria-label={`${s.name} packages`}
+                    >
+                      {s.packages.map((p) => (
+                        <li key={p.id} className="flex flex-col gap-3 rounded-lg border border-line p-4">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <h4 className="font-bold">{p.name}</h4>
+                            <span className="font-semibold">{fromPrice(p.price_inr)}</span>
+                          </div>
+                          {p.inclusions.length ? (
+                            <ul className="list-disc pl-5 text-sm text-ink-800">
+                              {p.inclusions.map((inc) => (
+                                <li key={inc}>{inc}</li>
+                              ))}
+                            </ul>
+                          ) : null}
+                          {p.package_options.length ? (
+                            <ul className="flex flex-col gap-1 text-sm text-ink-500" aria-label="Options">
+                              {p.package_options.map((o) => (
+                                <li key={o.id} className="flex justify-between gap-2">
+                                  <span>
+                                    {o.label}
+                                    {o.kind === "duration" && o.is_default ? " (default)" : ""}
+                                  </span>
+                                  <span>
+                                    {o.price_delta_inr ? `+${formatInr(o.price_delta_inr)}` : "Included"}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </CardBody>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <p className="text-ink-500">No services listed yet.</p>
+        )}
+      </section>
+    </Container>
+  );
+}

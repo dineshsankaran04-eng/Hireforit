@@ -57,3 +57,34 @@ export async function startCreatorProfile(_prev: ActionResult, formData: FormDat
   }
   redirect("/studio");
 }
+
+/**
+ * Hands out a creator's phone or WhatsApp link to a signed-in person. Numbers never
+ * appear in page HTML, so they can't be scraped in bulk. Milestone 4 adds logging of
+ * each reveal as a contact intent (never a booking).
+ */
+export async function revealContact(
+  creatorId: string,
+  channel: "call" | "whatsapp",
+): Promise<ActionResult<{ href: string }>> {
+  const account = await getActiveAccount();
+  if (!account) return { ok: false, error: "Please sign in to contact creators." };
+  if (!(await withinRateLimit(`contact:${account.id}`, rateRules.contactRevealPerUser))) {
+    return { ok: false, error: "You're going a bit fast. Please try again in a few minutes." };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("creator_profiles")
+    .select("display_name, contact_phone, whatsapp_phone, status")
+    .eq("id", creatorId)
+    .maybeSingle();
+  if (!data || data.status !== "published") return { ok: false, error: "This creator isn't available." };
+  if (channel === "call") {
+    return data.contact_phone
+      ? { ok: true, data: { href: `tel:${data.contact_phone}` } }
+      : { ok: false, error: "This creator hasn't added a phone number." };
+  }
+  if (!data.whatsapp_phone) return { ok: false, error: "This creator hasn't added a WhatsApp number." };
+  const text = encodeURIComponent(`Hi ${data.display_name}, I found you on HireForIt.`);
+  return { ok: true, data: { href: `https://wa.me/${data.whatsapp_phone.slice(1)}?text=${text}` } };
+}
