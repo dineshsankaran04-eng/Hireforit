@@ -64,7 +64,8 @@ sql = [
     "--   customer1@demo.test … customer3@demo.test, admin@demo.test, creator1@demo.test … creator12@demo.test",
     "",
 ]
-users = [(uid("user", f"customer{i}"), f"customer{i}@demo.test", f"Demo Customer {i}") for i in (1, 2, 3)]
+CUSTOMERS = ["Asha Kumar", "Rahul Mehta", "Priya Nair"]
+users = [(uid("user", f"customer{i}"), f"customer{i}@demo.test", CUSTOMERS[i - 1]) for i in (1, 2, 3)]
 users.append((uid("user", "admin"), "admin@demo.test", "Demo Admin"))
 for i, c in enumerate(CREATORS, 1):
     users.append((uid("user", f"creator{i}"), f"creator{i}@demo.test", c[0]))
@@ -119,6 +120,31 @@ for i, (name, cat, city, bio, specs, service, price) in enumerate(CREATORS, 1):
     sql.append(f"insert into public.service_portfolio_items (service_id, portfolio_item_id) values ({q(sid)}, {q(items[0])}), ({q(sid)}, {q(items[1])});")
     sql.append(f"update public.creator_profiles set status = 'published' where id = {q(cid)};")
     sql.append("")
+
+# Customer experiences (Milestone 6): two about each of the first six creators, with photos.
+EXPERIENCES = [
+    ("Captured every candid moment", "They blended into the crowd and still caught every candid moment of our wedding. The album arrived on time and looked beautiful.", 5),
+    ("Calm and patient with our toddler", "Our family session was relaxed and fun. Patient with our toddler and quick with the edited photos.", 5),
+    ("Makeup lasted all night", "My reception makeup lasted all night and looked natural in photos. Arrived early and was very organised.", 4),
+    ("Lovely party look", "Booked for a cousin's engagement. The look was lovely, though we started a little late.", 4),
+    ("Beautiful, dark stain", "The bridal mehndi was detailed and the stain came out dark. Everyone at the wedding asked who did it.", 5),
+    ("Fine lines, great story", "Fine-line work with little story elements from our first meeting. A bit pricey but worth it.", 4),
+]
+for n, (title, body, rating) in enumerate(EXPERIENCES * 2):
+    creator_index = n % 6 + 1
+    cid = uid("creator", str(creator_index))
+    author = uid("user", f"customer{n % 3 + 1}")
+    eid = uid("experience", str(n))
+    title_n = title if n < 6 else f"{title} (again)"
+    sql.append(f"insert into public.experiences (id, author_id, creator_id, service_id, title, body, rating, city_id, consent_at) values "
+               f"({q(eid)}, {q(author)}, {q(cid)}, {q(uid('service', cid))}, {q(title_n)}, {q(body)}, {rating}, "
+               f"(select id from public.cities where slug = 'chennai'), now());")
+    for k in range(2):
+        w, h = random.choice([(1600, 1200), (1200, 1600), (1500, 1500)])
+        d, t, dw, dh = save_pair("experiences", eid, f"e{k}", w, h, 1600, 600)
+        sql.append(f"insert into public.experience_photos (experience_id, image_path, thumb_path, width, height, sort_order) values "
+                   f"({q(eid)}, {q(d)}, {q(t)}, {dw}, {dh}, {k + 1});")
+sql.append("")
 
 open("supabase/seed.sql", "w").write("\n".join(sql) + "\n")
 print(f"{len(CREATORS)} creators written")
