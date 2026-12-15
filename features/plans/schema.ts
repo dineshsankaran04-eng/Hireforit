@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/config/zod";
 
 const optionalText = (max: number) =>
   z

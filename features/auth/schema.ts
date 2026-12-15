@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/config/zod";
 
 export const emailSchema = z.object({
   email: z

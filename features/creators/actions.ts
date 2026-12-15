@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/config/zod";
 import { getActiveAccount } from "@/lib/auth/guards";
 import { loginHref } from "@/lib/auth/safe-next";
 import { rateRules, withinRateLimit } from "@/lib/security/rate-limit";

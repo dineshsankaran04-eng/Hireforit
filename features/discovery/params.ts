@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/config/zod";
 
 /** Search filters from the URL. Bad values are dropped, never errors: links get shared and edited. */
 

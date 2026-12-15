@@ -1,5 +1,14 @@
 # Changelog
 
+## Skills setup and quality pass (15 Dec 2026, branch `quality-pass`, awaiting approval)
+
+- Project skills: Impeccable, owasp-security and Addy Osmani's web quality skills in `.claude/skills/`; Anthropic's frontend-design, security-guidance and pr-review-toolkit plugins enabled in `.claude/settings.json`. `PRODUCT.md` and `DESIGN.md` record the product and the existing design for them.
+- Security (report: `docs/reviews/2026-12-15-security-audit.md`): image paths are locked to the owner's folder (a creator could previously delete another creator's photos through the database API); fuller Content-Security-Policy; planner calls count toward the contact limit; Studio actions check their inputs; database messages no longer reach people; email addresses are hashed in rate-limit records.
+- Reliability: failed database reads show the error screen instead of empty lists.
+- Design and accessibility: better text contrast on the purple hero and sign-in panel, darker form placeholders, correct heading order on results, fewer one-word last lines.
+- Lighthouse (mobile): accessibility 100 on all main pages; performance 85–96. Report: `docs/reviews/2026-12-15-quality-pass.md`.
+- Database: new migration `20261215200000_media_paths_owned.sql` (needs a Run in Supabase after Milestone 4's). 99 RLS checks, 57 unit tests, 44 browser tests pass.
+
 ## Milestone 4 — Customer discovery (15 Dec 2026, awaiting approval)
 
 - Home: search, categories, recommended for you (from interests), near you (your city), popular creators, featured services, popular work.
