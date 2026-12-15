@@ -8,3 +8,4 @@ test-results
 package-lock.json
 supabase/.temp
 docs/*.md
+/.claude/skills/

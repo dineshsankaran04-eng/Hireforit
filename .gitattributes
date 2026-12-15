@@ -4,3 +4,5 @@
 *.jpg binary
 *.pdf binary
 *.woff2 binary
+# Windows batch launchers need CRLF line endings
+*.cmd -text
