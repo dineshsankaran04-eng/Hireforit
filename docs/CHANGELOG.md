@@ -1,5 +1,18 @@
 # Changelog
 
+## Milestone 4 — Customer discovery (15 Dec 2026, awaiting approval)
+
+- Home: search, categories, recommended for you (from interests), near you (your city), popular creators, featured services, popular work.
+- Search `/search` and category pages `/category/{slug}`: words match name, category, specialty, city and service names (prefix match, accent-insensitive); filters for category, city, budget and specialty; sorting; page links; shareable URLs; falls back to any-word matches.
+- Service pages `/creator/{slug}/services/{service}` with linked photos and the **package planner**: pick a package, duration and add-ons, event date, city and requirements; live estimate; Share plan on WhatsApp, Call creator, Copy plan. "Creator confirms the final price. No payment is collected on HireForIt. Contact does not confirm a booking."
+- **My plans** `/plans`: saved plans with the estimate worked out by the database, share again, copy, delete.
+- **Saved** creators: Save on a creator page (finishes by itself after sign-in), list in Saved. Account menu links to Saved and My plans.
+- Contact taps (call, WhatsApp, plan shared) logged as contact intents; popularity from saves and contacts.
+- Security: phone numbers can no longer be read through the public database API at all; only revealed one at a time to signed-in people.
+- SEO: `sitemap.xml` (home, categories, creators, services), page titles and share previews for category and service pages, structured data on creator pages; search result pages are not indexed.
+- Sign-in limit per IP raised from 20 to 60 an hour (mobile networks share IPs).
+- Tests: 92 RLS checks (38 new), 56 unit tests, 44 browser tests (mobile + desktop) including search, filters, saving and the planner.
+
 ## Milestone 3 — Creator ecosystem (7 Dec 2026, approved 15 Dec 2026)
 
 - Studio: profile editor (photo, intro, city, phone, WhatsApp, categories, specialties, starting price), portfolio (multi-photo upload, captions, reorder, remove), services with cover photos, packages (inclusions) and planner options (durations and add-ons), linked portfolio photos.

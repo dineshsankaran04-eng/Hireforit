@@ -7,7 +7,8 @@ export type RateRule = { max: number; windowSeconds: number };
 /** Limits used across the app. Tune here, in one place. */
 export const rateRules = {
   loginPerEmail: { max: 5, windowSeconds: 15 * 60 },
-  loginPerIp: { max: 20, windowSeconds: 60 * 60 },
+  // Generous: Indian mobile networks put many people behind one IP (carrier NAT).
+  loginPerIp: { max: 60, windowSeconds: 60 * 60 },
   verifyPerEmail: { max: 10, windowSeconds: 15 * 60 },
   creatorCreatePerUser: { max: 5, windowSeconds: 24 * 60 * 60 },
   uploadsPerUser: { max: 60, windowSeconds: 60 * 60 },

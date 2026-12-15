@@ -15,7 +15,7 @@ Status: Milestone 2. Authentication, roles and their database rules are built an
 - Sessions in HTTP-only, `Secure`, `SameSite=Lax` cookies managed by `@supabase/ssr`; refreshed on each request in middleware.
 - Server code always calls `supabase.auth.getUser()` (verified against Supabase), never trusts a decoded cookie alone.
 - **Login emails need a custom SMTP provider** in production. Supabase's built-in sender only reaches team members and is capped at about 2 emails per hour.
-- Rate limits: Supabase Auth built-in limits plus app-level limits: 5 code emails per address per 15 minutes, 20 per IP per hour, 10 code checks per address per 15 minutes, 5 creator sign-ups per account per day.
+- Rate limits: Supabase Auth built-in limits plus app-level limits: 5 code emails per address per 15 minutes, 60 per IP per hour (mobile carriers share IPs), 10 code checks per address per 15 minutes, 5 creator sign-ups per account per day.
 - Sign-in errors never reveal whether an account exists.
 - Return addresses after sign-in are restricted to this site (`safeNextPath`), so login links can't redirect people elsewhere.
 - No passwords, tokens or magic links are ever logged.
@@ -42,12 +42,12 @@ One shared helper per check, so authorization logic is never copied inconsistent
 | Fake creator impersonation | Unique slugs, reporting, admin suspension, reserved slugs list (admin, studio, brand names) |
 | Spam experiences / reviews | Login required, per-user rate limits (e.g. 5 posts/day), consent required, report button, auto-hide after N reports |
 | Unauthorised image upload or deletion in R2 | Only the server issues short-lived signed upload URLs for random keys after checking ownership; deletes go through server actions; R2 API keys never reach the browser |
-| Tampered plan price | Estimated total is recomputed on the server from the creator's option prices; client values ignored |
+| Tampered plan price | The estimate is computed by a database trigger (`saved_plans_prepare`) from the live package and option prices; the API role cannot even write the price column |
 | Malicious uploads (scripts disguised as images) | Check magic bytes, allow only JPEG/PNG/WebP/HEIC, max 10 MB, re-encode to WebP, random filenames, strip EXIF (removes GPS location) |
 | XSS | React escaping by default; no `dangerouslySetInnerHTML` on user content; strict Content-Security-Policy |
 | CSRF | Server actions use Next.js origin checks; cookies `SameSite=Lax`; API routes check `Origin` |
 | Clickjacking | `frame-ancestors 'none'` |
-| Data scraping of phone numbers | Phone/WhatsApp revealed only to signed-in users through a server action, rate-limited and logged |
+| Data scraping of phone numbers | Phone and WhatsApp columns are not readable through the public API (column grants). Numbers are revealed only to signed-in, active users through `reveal_creator_contact` / `share_plan`, rate-limited (30 an hour) and logged in `contact_events`. Pages only see `has_contact_phone` / `has_whatsapp` |
 | Leaking info in errors | Generic messages to users; details only in server logs without personal data |
 | Secrets in Git | `.env*` ignored, `.env.example` only, secret scanning in GitHub, env validated at start-up |
 | Enumeration of private profiles | Customer profiles never public; public view exposes only name + avatar on published experiences |
@@ -58,7 +58,7 @@ One shared helper per check, so authorization logic is never copied inconsistent
 
 ## 6. Rate limiting
 
-Implemented in the app with a small Postgres-backed counter (free) for: login requests, contact reveals, experience posts, reports, uploads. Cloudflare's free WAF rules can be added at launch for extra protection.
+Implemented in the app with a small Postgres-backed counter (free) for: login requests, contact reveals (30/hour), saves (120/hour), plans (60/hour), uploads (60/hour), Studio writes; experience posts and reports follow in Milestone 6. Cloudflare's free WAF rules can be added at launch for extra protection.
 
 ## 7. Privacy
 

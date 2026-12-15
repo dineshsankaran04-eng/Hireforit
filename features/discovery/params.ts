@@ -43,7 +43,10 @@ export type SearchFilters = z.infer<typeof searchParamsSchema>;
 type RawParams = Record<string, string | string[] | undefined>;
 
 export function parseSearchParams(raw: RawParams): SearchFilters {
-  const first = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
+  // Empty form fields arrive as "" (a GET form sends every field); treat them as unset.
+  const first = Object.fromEntries(
+    Object.entries(raw).map(([k, v]) => [k, (Array.isArray(v) ? v[0] : v) || undefined]),
+  );
   return searchParamsSchema.parse(first);
 }
 

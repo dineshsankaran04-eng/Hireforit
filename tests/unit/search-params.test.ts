@@ -34,6 +34,14 @@ describe("search params", () => {
     expect(f).toMatchObject({ category: undefined, max: undefined, sort: undefined, page: 1, q: "a" });
   });
 
+  it("treats empty form fields as unset", () => {
+    expect(parseSearchParams({ q: "", max: "", city: "chennai", specialty: "" })).toMatchObject({
+      max: undefined,
+      city: "chennai",
+      q: undefined,
+    });
+  });
+
   it("builds clean links", () => {
     expect(searchHref("/search", { q: "mehndi", page: 1, city: "" })).toBe("/search?q=mehndi");
     expect(searchHref("/category/photographers", { city: "chennai", page: 3 })).toBe(
