@@ -100,7 +100,7 @@ export default async function ExperiencePage({ params, searchParams }: PageProps
         {e.photos.length ? (
           <ul className="grid gap-3 sm:grid-cols-2" aria-label="Photos">
             {e.photos.map((p, i) => (
-              <li key={p.id} className="flex flex-col gap-1">
+              <li key={p.id}>
                 <ImageFrame
                   src={mediaUrl(p.image_path)!}
                   alt={`Photo ${i + 1} from this experience`}
@@ -109,11 +109,6 @@ export default async function ExperiencePage({ params, searchParams }: PageProps
                   sizes="(min-width: 640px) 380px, 100vw"
                   priority={i < 2}
                 />
-                {!e.is_mine ? (
-                  <div className="self-end">
-                    <ReportButton targetType="experience_photo" targetId={p.id} />
-                  </div>
-                ) : null}
               </li>
             ))}
           </ul>
