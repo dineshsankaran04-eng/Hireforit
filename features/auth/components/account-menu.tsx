@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboard, LogOut, User } from "lucide-react";
+import { ClipboardList, Heart, LayoutDashboard, LogOut, User } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,6 +51,16 @@ export function AccountMenu() {
         <DropdownMenuItem asChild>
           <Link href="/account">
             <User /> Your account
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/saved">
+            <Heart /> Saved
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/plans">
+            <ClipboardList /> My plans
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

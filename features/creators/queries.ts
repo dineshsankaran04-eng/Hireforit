@@ -1,11 +1,12 @@
 import "server-only";
 import { cache } from "react";
+import type { CreatorCardData } from "@/features/discovery/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
  * A creator's public page. Visitors only get published profiles (RLS); the owner
- * also gets their own draft, shown as a preview. Phone numbers are not selected
- * here: they are handed out one at a time by `revealContact` after sign-in.
+ * also gets their own draft, shown as a preview. Phone numbers can't be
+ * selected at all (column grants): `revealContact` hands them out one at a time after sign-in.
  */
 export const getCreatorPage = cache(async (slug: string) => {
   const supabase = await createSupabaseServerClient();
@@ -13,7 +14,7 @@ export const getCreatorPage = cache(async (slug: string) => {
     .from("creator_profiles")
     .select(
       `id, owner_id, display_name, slug, bio, avatar_path, starting_price_inr, specialties, status,
-       contact_phone, whatsapp_phone,
+       has_contact_phone, has_whatsapp,
        city:cities(name),
        creator_categories(category:categories(name, slug))`,
     )
@@ -46,11 +47,11 @@ export const getCreatorPage = cache(async (slug: string) => {
       .order("created_at"),
   ]);
 
-  const { contact_phone, whatsapp_phone, ...rest } = creator;
+  const { has_contact_phone, has_whatsapp, ...rest } = creator;
   return {
     ...rest,
-    hasPhone: Boolean(contact_phone),
-    hasWhatsapp: Boolean(whatsapp_phone),
+    hasPhone: Boolean(has_contact_phone),
+    hasWhatsapp: Boolean(has_whatsapp),
     categories: creator.creator_categories.map((c) => c.category).filter(Boolean),
     portfolio: portfolio ?? [],
     services: (services ?? []).map((s) => ({
@@ -66,3 +67,67 @@ export const getCreatorPage = cache(async (slug: string) => {
 });
 
 export type CreatorPage = NonNullable<Awaited<ReturnType<typeof getCreatorPage>>>;
+
+/** Portfolio images a creator linked to one service (published only, via RLS). */
+export async function listServiceImages(serviceId: string) {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("service_portfolio_items")
+    .select("item:portfolio_items(id, image_path, thumb_path, width, height, caption, status, deleted_at)")
+    .eq("service_id", serviceId)
+    .limit(24);
+  return (data ?? [])
+    .map((r) => r.item)
+    .filter((i): i is NonNullable<typeof i> => Boolean(i) && i!.status === "published" && !i!.deleted_at);
+}
+
+/** Whether the signed-in person has saved this creator. */
+export async function isCreatorSaved(userId: string, creatorId: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { count } = await supabase
+    .from("saved_creators")
+    .select("creator_id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("creator_id", creatorId);
+  return (count ?? 0) > 0;
+}
+
+/** The signed-in person's saved creators that are still public, newest save first. */
+export async function listSavedCreators(userId: string): Promise<CreatorCardData[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("saved_creators")
+    .select(
+      `created_at,
+       creator:creator_profiles(id, slug, display_name, avatar_path, starting_price_inr, specialties, status,
+         city:cities(name),
+         creator_categories(category:categories(name)),
+         portfolio_items(thumb_path, width, height, sort_order, status, deleted_at))`,
+    )
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(500);
+  return (data ?? []).flatMap(({ creator: c }) => {
+    if (!c || c.status !== "published") return [];
+    const cover = c.portfolio_items
+      .filter((i) => i.status === "published" && !i.deleted_at)
+      .sort((a, b) => a.sort_order - b.sort_order)[0];
+    return [
+      {
+        id: c.id,
+        slug: c.slug,
+        display_name: c.display_name,
+        avatar_path: c.avatar_path,
+        city_name: c.city?.name ?? null,
+        starting_price_inr: c.starting_price_inr,
+        categories: c.creator_categories
+          .map((cc) => cc.category?.name)
+          .filter((n): n is string => Boolean(n)),
+        specialties: c.specialties,
+        cover_path: cover?.thumb_path ?? null,
+        cover_width: cover?.width ?? null,
+        cover_height: cover?.height ?? null,
+      },
+    ];
+  });
+}

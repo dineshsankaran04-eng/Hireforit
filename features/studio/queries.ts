@@ -8,20 +8,24 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function getMyCreatorProfile(creatorId: string) {
   const supabase = await createSupabaseServerClient();
-  const [{ data: profile }, { data: categories }, { data: gaps }] = await Promise.all([
+  const [{ data: profile }, { data: categories }, { data: gaps }, { data: contact }] = await Promise.all([
     supabase
       .from("creator_profiles")
       .select(
-        "id, display_name, slug, bio, city_id, contact_phone, whatsapp_phone, starting_price_inr, specialties, avatar_path, status, published_at",
+        "id, display_name, slug, bio, city_id, starting_price_inr, specialties, avatar_path, status, published_at",
       )
       .eq("id", creatorId)
       .single(),
     supabase.from("creator_categories").select("category_id").eq("creator_id", creatorId),
     supabase.rpc("creator_publish_gaps", { target: creatorId }),
+    // Phone numbers are not readable through table selects (Milestone 4); the owner reads them here.
+    supabase.rpc("my_creator_contact").maybeSingle(),
   ]);
   if (!profile) return null;
   return {
     ...profile,
+    contact_phone: contact?.contact_phone ?? null,
+    whatsapp_phone: contact?.whatsapp_phone ?? null,
     categoryIds: (categories ?? []).map((c) => c.category_id),
     gaps: (gaps ?? []) as PublishGap[],
   };

@@ -1,10 +1,71 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
+import { ImageFrame } from "@/components/ui/image-frame";
+import { Price } from "@/components/ui/price";
 import { EmptyState } from "@/components/ui/states";
+import { CategoryIcon } from "@/features/discovery/components/category-icon";
+import { CreatorGrid } from "@/features/discovery/components/creator-card";
+import {
+  listCategoryLinks,
+  listCityLinks,
+  listCreators,
+  listFeaturedServices,
+  listInterestSlugs,
+  listPopularWork,
+} from "@/features/discovery/queries";
+import { getCurrentAccount } from "@/lib/auth/session";
+import { mediaUrl } from "@/lib/media/url";
 
-export default function HomePage() {
+function Section({
+  id,
+  title,
+  href,
+  children,
+}: {
+  id: string;
+  title: string;
+  href?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-4">
+      <div className="flex items-end justify-between gap-4">
+        <h2 id={id} className="text-xl lg:text-2xl">
+          {title}
+        </h2>
+        {href ? (
+          <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
+            See all <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        ) : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export default async function HomePage() {
+  const account = await getCurrentAccount();
+  const [categories, cities, popular, work, services, interests] = await Promise.all([
+    listCategoryLinks(),
+    listCityLinks(),
+    listCreators({ sort: "popular", limit: 8 }),
+    listPopularWork(12),
+    listFeaturedServices(8),
+    account ? listInterestSlugs(account.id) : Promise.resolve([]),
+  ]);
+  const city = cities.find((c) => c.id === account?.cityId) ?? null;
+  const [recommended, nearYou] = await Promise.all([
+    interests.length
+      ? listCreators({ categories: interests, city: city?.slug, sort: "popular", limit: 4 }).then((r) =>
+          r.length ? r : listCreators({ categories: interests, sort: "popular", limit: 4 }),
+        )
+      : Promise.resolve([]),
+    city ? listCreators({ city: city.slug, sort: "popular", limit: 4 }) : Promise.resolve([]),
+  ]);
+
   return (
     <>
       <section className="bg-brand-500 text-white">
@@ -33,7 +94,7 @@ export default function HomePage() {
                 id="home-search"
                 name="q"
                 type="search"
-                placeholder="What are you looking for?"
+                placeholder="Try “bridal makeup Chennai”"
                 className="h-12 w-full rounded-full bg-surface pr-4 pl-11 text-ink-900 placeholder:text-ink-500"
               />
             </div>
@@ -43,16 +104,105 @@ export default function HomePage() {
           </form>
         </Container>
       </section>
-      <Container>
-        <EmptyState
-          title="Creators are on their way"
-          description="Categories, recommended creators and popular work will appear here once creators start publishing."
-          action={
-            <Button asChild variant="secondary">
-              <Link href="/explore">Go to Explore</Link>
-            </Button>
-          }
-        />
+
+      <Container className="flex flex-col gap-12 py-8 lg:py-12">
+        <section aria-labelledby="categories-heading" className="flex flex-col gap-4">
+          <h2 id="categories-heading" className="text-xl lg:text-2xl">
+            Categories
+          </h2>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link
+                  href={`/category/${c.slug}`}
+                  className="flex h-full items-center gap-3 rounded-lg border border-line bg-surface p-3 font-semibold hover:border-brand-200 hover:bg-brand-50"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-500">
+                    <CategoryIcon icon={c.icon} className="size-5" />
+                  </span>
+                  <span className="text-sm leading-tight">{c.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {popular.length === 0 ? (
+          <EmptyState
+            title="Creators are on their way"
+            description="Recommended creators and popular work will appear here once creators start publishing."
+            action={
+              <Button asChild variant="secondary">
+                <Link href="/onboarding/creator">Become a creator</Link>
+              </Button>
+            }
+          />
+        ) : null}
+
+        {recommended.length ? (
+          <Section id="recommended-heading" title="Recommended for you" href={`/category/${interests[0]}`}>
+            <CreatorGrid creators={recommended} label="Recommended for you" />
+          </Section>
+        ) : null}
+
+        {city && nearYou.length ? (
+          <Section
+            id="near-heading"
+            title={`Near you in ${city.name}`}
+            href={`/search?city=${city.slug}&sort=popular`}
+          >
+            <CreatorGrid creators={nearYou} label={`Creators in ${city.name}`} />
+          </Section>
+        ) : null}
+
+        {popular.length ? (
+          <Section id="popular-heading" title="Popular creators" href="/search?sort=popular">
+            <CreatorGrid creators={popular} label="Popular creators" />
+          </Section>
+        ) : null}
+
+        {services.length ? (
+          <Section id="services-heading" title="Featured services">
+            <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2" aria-label="Featured services">
+              {services.map((s) => (
+                <li key={s.id} className="w-64 shrink-0 snap-start">
+                  <Link
+                    href={`/creator/${s.creator_slug}/services/${s.slug}`}
+                    className="flex flex-col gap-2 rounded-lg hover:opacity-90"
+                  >
+                    <ImageFrame src={mediaUrl(s.cover_path)!} alt="" ratio="4/3" />
+                    <span className="font-bold">{s.name}</span>
+                    <span className="text-sm text-ink-500">
+                      {s.creator_name}
+                      {s.city_name ? ` · ${s.city_name}` : ""}
+                    </span>
+                    <Price amount={s.starting_price_inr} format="short" className="text-sm" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null}
+
+        {work.length ? (
+          <Section id="work-heading" title="Popular work" href="/explore">
+            <ul className="columns-2 gap-3 md:columns-3 xl:columns-4 [&>li]:mb-3" aria-label="Popular work">
+              {work.map((w) => (
+                <li key={w.id} className="break-inside-avoid">
+                  <Link href={`/creator/${w.creator_slug}`} className="flex flex-col gap-1">
+                    <ImageFrame
+                      src={mediaUrl(w.thumb_path)!}
+                      alt={w.caption ?? `Work by ${w.creator_name}`}
+                      width={w.width}
+                      height={w.height}
+                    />
+                    <span className="text-sm text-ink-500">{w.creator_name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null}
       </Container>
     </>
   );

@@ -5,6 +5,7 @@ import { MessageCircle, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ProtectedAction } from "@/features/auth/components/protected-action";
+import { openExternal } from "@/lib/utils/whatsapp";
 import { revealContact } from "../actions";
 
 /** Call and WhatsApp, behind sign-in (PRD module 10). Contact never confirms a booking. */
@@ -22,8 +23,7 @@ export function ContactButtons({
     start(async () => {
       const result = await revealContact(creatorId, channel);
       if (!result.ok || !result.data) return void toast.error(result.ok ? "Please try again." : result.error);
-      if (channel === "whatsapp") window.open(result.data.href, "_blank", "noopener");
-      else window.location.href = result.data.href;
+      openExternal(result.data.href);
     });
 
   return (

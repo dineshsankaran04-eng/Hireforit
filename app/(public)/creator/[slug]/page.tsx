@@ -9,17 +9,13 @@ import { Card, CardBody } from "@/components/ui/card";
 import { ImageFrame } from "@/components/ui/image-frame";
 import { Price } from "@/components/ui/price";
 import { ContactButtons } from "@/features/creators/components/contact-buttons";
-import { getCreatorPage } from "@/features/creators/queries";
+import { SaveCreatorButton } from "@/features/creators/components/save-creator-button";
+import { getCreatorPage, isCreatorSaved } from "@/features/creators/queries";
 import { getCurrentAccount } from "@/lib/auth/session";
 import { absoluteUrl } from "@/lib/config/site-url";
+import { formatDuration } from "@/lib/format/duration";
 import { formatInr, fromPrice } from "@/lib/format/price";
 import { mediaUrl } from "@/lib/media/url";
-
-function formatDuration(minutes: number): string {
-  if (minutes % 1440 === 0) return `${minutes / 1440} ${minutes === 1440 ? "day" : "days"}`;
-  if (minutes % 60 === 0) return `${minutes / 60} ${minutes === 60 ? "hour" : "hours"}`;
-  return `${minutes} minutes`;
-}
 
 export async function generateMetadata({ params }: PageProps<"/creator/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -51,10 +47,42 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
   if (!creator) notFound();
   const account = await getCurrentAccount();
   const isOwner = account?.id === creator.owner_id;
+  const saved = account && !isOwner ? await isCreatorSaved(account.id, creator.id) : false;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name: creator.display_name,
+      url: absoluteUrl(`/creator/${creator.slug}`),
+      description: creator.bio ?? undefined,
+      jobTitle: creator.categories[0]?.name,
+      address: creator.city
+        ? { "@type": "PostalAddress", addressLocality: creator.city.name, addressCountry: "IN" }
+        : undefined,
+      makesOffer: creator.services.map((s) => ({
+        "@type": "Offer",
+        name: s.name,
+        url: absoluteUrl(`/creator/${creator.slug}/services/${s.slug}`),
+        priceSpecification: {
+          "@type": "PriceSpecification",
+          minPrice: s.starting_price_inr,
+          priceCurrency: "INR",
+        },
+      })),
+    },
+  };
   const avatar = mediaUrl(creator.avatar_path);
 
   return (
     <Container className="flex flex-col gap-10 py-6 lg:py-10">
+      {creator.status === "published" ? (
+        <script
+          type="application/ld+json"
+          // JSON.stringify output with "<" escaped cannot close the script tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+      ) : null}
       {creator.status !== "published" ? (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg bg-accent-50 p-4 text-sm">
           <strong>Preview.</strong> Only you can see this page until you publish it.
@@ -103,11 +131,14 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
               <Link href="/studio/profile">Edit profile</Link>
             </Button>
           ) : creator.status === "published" ? (
-            <ContactButtons
-              creatorId={creator.id}
-              hasPhone={creator.hasPhone}
-              hasWhatsapp={creator.hasWhatsapp}
-            />
+            <div className="flex flex-wrap gap-2">
+              <ContactButtons
+                creatorId={creator.id}
+                hasPhone={creator.hasPhone}
+                hasWhatsapp={creator.hasWhatsapp}
+              />
+              <SaveCreatorButton creatorId={creator.id} initialSaved={saved} />
+            </div>
           ) : null}
           <p className="text-xs text-ink-500">
             No payment is collected on HireForIt. Contacting a creator does not confirm a booking.
@@ -162,7 +193,14 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
                       />
                     ) : null}
                     <div className="flex flex-col gap-2">
-                      <h3 className="text-xl">{s.name}</h3>
+                      <h3 className="text-xl">
+                        <Link
+                          href={`/creator/${creator.slug}/services/${s.slug}`}
+                          className="hover:text-brand-600"
+                        >
+                          {s.name}
+                        </Link>
+                      </h3>
                       <Price amount={s.starting_price_inr} />
                       {s.duration_minutes ? (
                         <span className="inline-flex items-center gap-1 text-sm text-ink-500">
@@ -207,10 +245,20 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
                               ))}
                             </ul>
                           ) : null}
+                          <Button asChild variant="secondary" size="sm" className="mt-auto self-start">
+                            <Link
+                              href={`/creator/${creator.slug}/services/${s.slug}?package=${p.id}#planner`}
+                            >
+                              Plan this package
+                            </Link>
+                          </Button>
                         </li>
                       ))}
                     </ul>
                   ) : null}
+                  <Button asChild variant="link" className="self-start">
+                    <Link href={`/creator/${creator.slug}/services/${s.slug}`}>View service details</Link>
+                  </Button>
                 </CardBody>
               </Card>
             ))}

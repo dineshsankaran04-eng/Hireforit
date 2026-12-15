@@ -12,6 +12,8 @@ export const rateRules = {
   creatorCreatePerUser: { max: 5, windowSeconds: 24 * 60 * 60 },
   uploadsPerUser: { max: 60, windowSeconds: 60 * 60 },
   contactRevealPerUser: { max: 30, windowSeconds: 60 * 60 },
+  savesPerUser: { max: 120, windowSeconds: 60 * 60 },
+  plansPerUser: { max: 60, windowSeconds: 60 * 60 },
   studioWritesPerUser: { max: 300, windowSeconds: 60 * 60 },
 } satisfies Record<string, RateRule>;
 
