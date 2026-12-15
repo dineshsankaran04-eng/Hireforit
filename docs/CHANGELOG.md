@@ -1,5 +1,14 @@
 # Changelog
 
+## Milestone 5 — Explore (16 Dec 2026, awaiting approval)
+
+- `/explore`: Pinterest-style masonry of published portfolio images, newest first, with category filters. Columns are balanced from stored image sizes (2 on phones, 3 on tablets, 4 on desktop), so nothing jumps while more load.
+- Infinite scroll with cursor pagination (`created_at`, `id`): pages never repeat. Without JavaScript, a "Show more" link opens the next page.
+- Image detail at `/explore/[id]`: opens as a modal over the feed (closing keeps your place), or as a full page on a direct visit or refresh. Shows the content-type label ("Creator portfolio"), the creator with category and city, the published services the image appears in, "More from" the creator and "More like this" from the same categories.
+- Home "Popular work" now opens the image detail. `/explore` is in the sitemap; image pages have their own title and preview image.
+- Database: migration `20261216100000_explore.sql` adds `explore_feed`, `explore_item` and `explore_related` (security definer, published content only, no phone numbers). Customer experience images join the feed in Milestone 6.
+- Tests: 14 new pgTAP checks, 6 unit tests, 3 browser journeys (phone and desktop).
+
 ## Skills setup and quality pass (15 Dec 2026, approved, merged)
 
 - Project skills: Impeccable, owasp-security and Addy Osmani's web quality skills in `.claude/skills/`; Anthropic's frontend-design, security-guidance and pr-review-toolkit plugins enabled in `.claude/settings.json`. `PRODUCT.md` and `DESIGN.md` record the product and the existing design for them.

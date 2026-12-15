@@ -720,6 +720,55 @@ export type Database = {
       creator_is_public: { Args: { target: string }; Returns: boolean };
       creator_publish_gaps: { Args: { target: string }; Returns: string[] };
       creator_search_document: { Args: { target: string }; Returns: unknown };
+      explore_feed: {
+        Args: { before_created?: string; before_id?: string; category_slug?: string; page_size?: number };
+        Returns: {
+          caption: string;
+          created_at: string;
+          creator_name: string;
+          creator_slug: string;
+          height: number;
+          id: string;
+          kind: string;
+          thumb_path: string;
+          width: number;
+        }[];
+      };
+      explore_item: {
+        Args: { item_id: string };
+        Returns: {
+          caption: string;
+          category_name: string;
+          category_slug: string;
+          city_name: string;
+          created_at: string;
+          creator_avatar_path: string;
+          creator_name: string;
+          creator_slug: string;
+          height: number;
+          id: string;
+          image_path: string;
+          kind: string;
+          services: Json;
+          thumb_path: string;
+          width: number;
+        }[];
+      };
+      explore_related: {
+        Args: { item_id: string; max_items?: number };
+        Returns: {
+          caption: string;
+          created_at: string;
+          creator_name: string;
+          creator_slug: string;
+          height: number;
+          id: string;
+          kind: string;
+          same_creator: boolean;
+          thumb_path: string;
+          width: number;
+        }[];
+      };
       featured_services: {
         Args: { max_items?: number };
         Returns: {

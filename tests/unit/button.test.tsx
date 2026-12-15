@@ -21,11 +21,11 @@ describe("Button", () => {
   it("renders a link with button styles when asChild is set", () => {
     render(
       <Button asChild variant="cta">
-        <a href="/explore">Explore</a>
+        <a href="#explore">Explore</a>
       </Button>,
     );
     const link = screen.getByRole("link", { name: "Explore" });
-    expect(link).toHaveAttribute("href", "/explore");
+    expect(link).toHaveAttribute("href", "#explore");
     expect(link.className).toContain("bg-accent-400");
   });
 });

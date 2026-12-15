@@ -151,6 +151,12 @@ Suspended users (`profiles.status='suspended'`) fail `is_active_user()` and cann
 
 - **Image paths stay in the owner's folder:** check constraints on `creator_profiles.avatar_path`, `services.cover_path` and `portfolio_items.image_path`/`thumb_path` require `<kind>/<creator id>/<uuid>-<d|t>.<webp|jpg>` (security audit H1, `docs/reviews/2026-12-15-security-audit.md`).
 
+## 8e. Implementation notes (Milestone 5)
+
+- Explore reads go through three security definer functions, executable by `anon`, `authenticated` and `service_role`: `explore_feed(category_slug, before_created, before_id, page_size)` (newest first, keyset cursor on `created_at, id`, page size capped at 48), `explore_item(item_id)` (image, creator, first category, city and the published services linked through `service_portfolio_items`) and `explore_related(item_id, max_items)` (up to 6 from the same creator, then other creators in shared categories).
+- They return only published images of published, non-deleted creators, and never phone numbers. Every row carries `kind` ('portfolio' for now) so experience images can join in Milestone 6. The feed uses the existing `portfolio_items_feed_idx`.
+- Tests: `supabase/tests/explore.test.sql`.
+
 ## 9. Admin provisioning
 
 Admins are created only by running a documented SQL statement in the Supabase SQL editor (`update profiles set is_admin = true where id = '…'`). There is no in-app route that grants admin.
