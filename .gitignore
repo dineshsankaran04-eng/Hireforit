@@ -59,3 +59,9 @@ supabase/.branches/
 
 # Local image store (development and browser tests)
 /.media/
+
+# Claude Code: personal settings and the Impeccable engine binary (downloaded per machine)
+/.claude/settings.local.json
+/.claude/claude-security-guidance.local.md
+/.claude/skills/impeccable/scripts/bin/
+/.impeccable/config.local.json
