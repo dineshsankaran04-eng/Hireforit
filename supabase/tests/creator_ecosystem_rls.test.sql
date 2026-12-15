@@ -3,6 +3,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(30);
 
+-- Start from an empty app (local demo data is removed inside this rolled-back transaction).
+delete from auth.users where email like '%@demo.test';
+
 -- Identities: customer A, creator B (Ravi), creator C (Meena), admin, suspended creator S.
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a1111111-1111-1111-1111-111111111111', 'a@test.local', '{"full_name":"Asha"}'),
@@ -67,8 +70,8 @@ select lives_ok($$ update public.creator_profiles set status = 'published' where
   'creator can publish once everything is in place');
 select isnt((select published_at from public.creator_profiles where owner_id = auth.uid()), null,
   'publishing stamps published_at');
-select ok((select search_vector @@ to_tsquery('simple', 'photographers & chennai')
-  from public.creator_profiles where owner_id = auth.uid()), 'search finds the creator by category and city');
+select ok(exists(select 1 from public.search_creators('photographers chennai') where slug = 'ravi-studio'),
+  'search finds the creator by category and city');
 reset role;
 
 -- Creator C cannot touch B's work ------------------------------------------------------

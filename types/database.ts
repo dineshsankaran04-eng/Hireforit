@@ -91,6 +91,49 @@ export type Database = {
         };
         Relationships: [];
       };
+      contact_events: {
+        Row: {
+          channel: string;
+          created_at: string;
+          creator_id: string;
+          id: string;
+          plan_id: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          channel: string;
+          created_at?: string;
+          creator_id: string;
+          id?: string;
+          plan_id?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          channel?: string;
+          created_at?: string;
+          creator_id?: string;
+          id?: string;
+          plan_id?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contact_events_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creator_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contact_events_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       creator_categories: {
         Row: {
           category_id: string;
@@ -134,8 +177,11 @@ export type Database = {
           created_at: string;
           deleted_at: string | null;
           display_name: string;
+          has_contact_phone: boolean | null;
+          has_whatsapp: boolean | null;
           id: string;
           owner_id: string;
+          popularity: number;
           published_at: string | null;
           search_vector: unknown;
           slug: string;
@@ -154,8 +200,11 @@ export type Database = {
           created_at?: string;
           deleted_at?: string | null;
           display_name: string;
+          has_contact_phone?: never;
+          has_whatsapp?: never;
           id?: string;
           owner_id: string;
+          popularity?: number;
           published_at?: string | null;
           search_vector?: unknown;
           slug: string;
@@ -173,8 +222,11 @@ export type Database = {
           created_at?: string;
           deleted_at?: string | null;
           display_name?: string;
+          has_contact_phone?: never;
+          has_whatsapp?: never;
           id?: string;
           owner_id?: string;
+          popularity?: number;
           published_at?: string | null;
           search_vector?: unknown;
           slug?: string;
@@ -416,6 +468,128 @@ export type Database = {
         };
         Relationships: [];
       };
+      saved_creators: {
+        Row: {
+          created_at: string;
+          creator_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          creator_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          creator_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "saved_creators_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creator_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saved_creators_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      saved_plans: {
+        Row: {
+          city_id: string | null;
+          created_at: string;
+          creator_id: string | null;
+          estimated_total_inr: number;
+          event_date: string | null;
+          id: string;
+          notes: string | null;
+          option_ids: string[];
+          package_id: string | null;
+          service_id: string | null;
+          shared_at: string | null;
+          snapshot: NonNullable<Json>;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          city_id?: string | null;
+          created_at?: string;
+          creator_id?: string | null;
+          estimated_total_inr?: number;
+          event_date?: string | null;
+          id?: string;
+          notes?: string | null;
+          option_ids?: string[];
+          package_id?: string | null;
+          service_id?: string | null;
+          shared_at?: string | null;
+          snapshot?: NonNullable<Json>;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          city_id?: string | null;
+          created_at?: string;
+          creator_id?: string | null;
+          estimated_total_inr?: number;
+          event_date?: string | null;
+          id?: string;
+          notes?: string | null;
+          option_ids?: string[];
+          package_id?: string | null;
+          service_id?: string | null;
+          shared_at?: string | null;
+          snapshot?: NonNullable<Json>;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "saved_plans_city_id_fkey";
+            columns: ["city_id"];
+            isOneToOne: false;
+            referencedRelation: "cities";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saved_plans_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creator_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saved_plans_package_id_fkey";
+            columns: ["package_id"];
+            isOneToOne: false;
+            referencedRelation: "packages";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saved_plans_service_id_fkey";
+            columns: ["service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saved_plans_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       service_portfolio_items: {
         Row: {
           portfolio_item_id: string;
@@ -546,17 +720,87 @@ export type Database = {
       creator_is_public: { Args: { target: string }; Returns: boolean };
       creator_publish_gaps: { Args: { target: string }; Returns: string[] };
       creator_search_document: { Args: { target: string }; Returns: unknown };
+      featured_services: {
+        Args: { max_items?: number };
+        Returns: {
+          city_name: string;
+          cover_path: string;
+          creator_name: string;
+          creator_slug: string;
+          id: string;
+          name: string;
+          slug: string;
+          starting_price_inr: number;
+        }[];
+      };
       is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      my_creator_contact: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          contact_phone: string;
+          whatsapp_phone: string;
+        }[];
+      };
       owns_creator: { Args: { target: string }; Returns: boolean };
       owns_service: { Args: { target: string }; Returns: boolean };
       package_service: { Args: { target: string }; Returns: string };
+      popular_specialties: {
+        Args: { max_items?: number };
+        Returns: {
+          creators: number;
+          specialty: string;
+        }[];
+      };
+      popular_work: {
+        Args: { max_items?: number };
+        Returns: {
+          caption: string;
+          creator_name: string;
+          creator_slug: string;
+          height: number;
+          id: string;
+          thumb_path: string;
+          width: number;
+        }[];
+      };
       rate_limit_hit: {
         Args: { bucket: string; max_hits: number; window_seconds: number };
         Returns: boolean;
       };
+      reveal_creator_contact: { Args: { channel: string; target: string }; Returns: string };
       same_creator: { Args: { item: string; service: string }; Returns: boolean };
+      search_creators: {
+        Args: {
+          category_slugs?: string[];
+          city_slug?: string;
+          match_all?: boolean;
+          max_price?: number;
+          min_price?: number;
+          page_offset?: number;
+          page_size?: number;
+          q?: string;
+          sort?: string;
+          specialty?: string;
+        };
+        Returns: {
+          avatar_path: string;
+          categories: string[];
+          city_name: string;
+          cover_height: number;
+          cover_path: string;
+          cover_width: number;
+          display_name: string;
+          id: string;
+          slug: string;
+          specialties: string[];
+          starting_price_inr: number;
+          total_count: number;
+        }[];
+      };
+      search_query: { Args: { match_all?: boolean; q: string }; Returns: unknown };
       service_is_public: { Args: { target: string }; Returns: boolean };
+      share_plan: { Args: { target: string }; Returns: string };
     };
     Enums: {
       [_ in never]: never;
