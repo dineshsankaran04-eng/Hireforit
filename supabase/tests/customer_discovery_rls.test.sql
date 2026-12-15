@@ -1,7 +1,7 @@
 -- RLS and rule tests for Milestone 4 (customer discovery). Run: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(41);
 
 delete from auth.users where email like '%@demo.test';
 
@@ -126,7 +126,16 @@ select throws_ok($$ insert into public.saved_plans (user_id, package_id, event_d
   'event dates in the past are refused');
 select is(public.share_plan('aaaaaaaa-5555-0000-0000-000000000001'), '+919800000002',
   'sharing a plan returns the creator''s WhatsApp number');
+select lives_ok($$ update public.saved_plans set notes = 'Sunset instead'
+  where id = 'aaaaaaaa-5555-0000-0000-000000000001' $$, 'a customer can edit their plan''s notes');
+select is((select estimated_total_inr from public.saved_plans where id = 'aaaaaaaa-5555-0000-0000-000000000001'),
+  29500, 'editing notes keeps the estimate');
 reset role;
+
+-- The creator deletes the package: plans stay readable from their snapshot.
+delete from public.packages where id = 'cccccccc-3333-0000-0000-000000000001';
+select is((select count(*) from public.saved_plans where package_id is null and snapshot->'package'->>'name' = 'Classic')::int,
+  2, 'plans survive when the creator deletes the package');
 
 select is((select count(*) from public.contact_events where user_id = 'a1111111-1111-1111-1111-111111111111')::int,
   3, 'calls, WhatsApp taps and plan shares are logged');

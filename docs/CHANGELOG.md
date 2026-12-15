@@ -11,7 +11,7 @@
 - Security: phone numbers can no longer be read through the public database API at all; only revealed one at a time to signed-in people.
 - SEO: `sitemap.xml` (home, categories, creators, services), page titles and share previews for category and service pages, structured data on creator pages; search result pages are not indexed.
 - Sign-in limit per IP raised from 20 to 60 an hour (mobile networks share IPs).
-- Tests: 92 RLS checks (38 new), 56 unit tests, 44 browser tests (mobile + desktop) including search, filters, saving and the planner.
+- Tests: 95 RLS checks (41 new), 56 unit tests, 44 browser tests (mobile + desktop) including search, filters, saving and the planner.
 
 ## Milestone 3 — Creator ecosystem (7 Dec 2026, approved 15 Dec 2026)
 

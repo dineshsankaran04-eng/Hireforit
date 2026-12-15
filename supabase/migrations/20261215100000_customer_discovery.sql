@@ -194,8 +194,24 @@ begin
     end if;
   end if;
 
-  if tg_op = 'UPDATE' and new.package_id is null then
-    raise exception 'This package is no longer available' using errcode = 'P0002';
+  if tg_op = 'UPDATE' then
+    -- The package was deleted (foreign key set to null): keep the plan and its snapshot as they were.
+    if new.package_id is null then
+      return new;
+    end if;
+    -- Only notes, date, city or shared_at changed: keep the estimate made at planning time.
+    if new.package_id = old.package_id and new.option_ids = old.option_ids then
+      if new.event_date is distinct from old.event_date
+         and new.event_date < (now() at time zone 'Asia/Kolkata')::date then
+        raise exception 'Event date is in the past' using errcode = '22023';
+      end if;
+      -- creator_id / service_id are not writable through the API; they change only when a
+      -- foreign key sets them to null, which must be allowed.
+      new.estimated_total_inr := old.estimated_total_inr;
+      new.snapshot := jsonb_set(old.snapshot, '{city}',
+        coalesce(to_jsonb((select ci.name from public.cities ci where ci.id = new.city_id)), 'null'::jsonb));
+      return new;
+    end if;
   end if;
 
   if new.event_date is not null and (tg_op = 'INSERT' or new.event_date is distinct from old.event_date)
