@@ -18,13 +18,14 @@ insert into public.creator_profiles (id, owner_id, display_name, slug, bio, city
     whatsapp_phone, starting_price_inr, specialties, avatar_path) values
   ('cccccccc-0000-0000-0000-000000000001', 'c3333333-3333-3333-3333-333333333333', 'Ravi Lens', 'ravi-lens',
    'Candid wedding photographer based in Chennai.', (select id from public.cities where slug = 'chennai'),
-   '+919800000001', '+919800000002', 20000, '{Candid,Weddings}', 'avatars/x/y.webp'),
+   '+919800000001', '+919800000002', 20000, '{Candid,Weddings}', 'avatars/cccccccc-0000-0000-0000-000000000001/00000000-0000-0000-0000-00000000000c-d.webp'),
   ('dddddddd-0000-0000-0000-000000000001', 'd4444444-4444-4444-4444-444444444444', 'Divya Draft', 'divya-draft',
    null, null, '+919800000003', null, null, '{}', null);
 insert into public.creator_categories (creator_id, category_id)
   select 'cccccccc-0000-0000-0000-000000000001', id from public.categories where slug = 'photographers';
 insert into public.portfolio_items (creator_id, image_path, thumb_path, width, height, sort_order)
-  select 'cccccccc-0000-0000-0000-000000000001', 'portfolio/a/' || n || '-d.webp', 'portfolio/a/' || n || '-t.webp',
+  select 'cccccccc-0000-0000-0000-000000000001', 'portfolio/cccccccc-0000-0000-0000-000000000001/00000000-0000-0000-0000-00000000000' || n || '-d.webp',
+         'portfolio/cccccccc-0000-0000-0000-000000000001/00000000-0000-0000-0000-00000000000' || n || '-t.webp',
          1600, 1200, n from generate_series(1, 3) n;
 insert into public.services (id, creator_id, name, slug, starting_price_inr, status) values
   ('cccccccc-2222-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000001', 'Pre-wedding shoot',

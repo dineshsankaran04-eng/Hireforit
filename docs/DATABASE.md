@@ -147,6 +147,10 @@ Suspended users (`profiles.status='suspended'`) fail `is_active_user()` and cann
 - **Home rows:** `popular_work()` (up to 2 photos per creator), `featured_services()` (one service with a cover per creator), `popular_specialties()` for the filter.
 - These functions are `security definer` with explicit "published and not deleted" filters, so they never expose drafts or numbers.
 
+## 8d. Quality pass (15 Dec 2026)
+
+- **Image paths stay in the owner's folder:** check constraints on `creator_profiles.avatar_path`, `services.cover_path` and `portfolio_items.image_path`/`thumb_path` require `<kind>/<creator id>/<uuid>-<d|t>.<webp|jpg>` (security audit H1, `docs/reviews/2026-12-15-security-audit.md`).
+
 ## 9. Admin provisioning
 
 Admins are created only by running a documented SQL statement in the Supabase SQL editor (`update profiles set is_admin = true where id = '…'`). There is no in-app route that grants admin.

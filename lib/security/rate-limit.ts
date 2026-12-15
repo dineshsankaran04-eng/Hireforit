@@ -25,6 +25,15 @@ export const rateRules = {
  * skipped in development and enforced as "blocked" in production, so a missing
  * key can never silently switch protection off in production.
  */
+/**
+ * SHA-256 of a personal value (such as an email address) for use in a rate-limit key,
+ * so the rate_limits table never stores the value itself (audit L4).
+ */
+export async function hashForKey(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value.trim().toLowerCase()));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function withinRateLimit(bucket: string, rule: RateRule): Promise<boolean> {
   const { SUPABASE_SERVICE_ROLE_KEY } = getServerEnv();
   if (!SUPABASE_SERVICE_ROLE_KEY) {

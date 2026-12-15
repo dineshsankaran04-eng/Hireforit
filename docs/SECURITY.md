@@ -54,7 +54,7 @@ One shared helper per check, so authorization logic is never copied inconsistent
 
 ## 5. HTTP headers
 
-`Strict-Transport-Security`, `Content-Security-Policy` (self + Supabase + Google auth origins), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation off), `frame-ancestors 'none'`.
+`Strict-Transport-Security`, `Content-Security-Policy` (built in `next.config.ts`: resources from this site, Supabase and the image bucket only; inline scripts still allowed until a nonce policy is decided at launch), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation off), `frame-ancestors 'none'`.
 
 ## 6. Rate limiting
 

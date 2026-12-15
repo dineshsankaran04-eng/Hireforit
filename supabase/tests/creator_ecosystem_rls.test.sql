@@ -1,7 +1,7 @@
 -- RLS and rule tests for Milestone 3 (creator ecosystem). Run: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(34);
 
 -- Start from an empty app (local demo data is removed inside this rolled-back transaction).
 delete from auth.users where email like '%@demo.test';
@@ -30,7 +30,7 @@ $$;
 select pg_temp.act_as('b2222222-2222-2222-2222-222222222222');
 select lives_ok($$ update public.creator_profiles set bio = 'Wedding and portrait photographer in Chennai.',
     city_id = (select id from public.cities where slug = 'chennai'), contact_phone = '+919876543210',
-    starting_price_inr = 15000, avatar_path = 'avatars/b/x.webp', specialties = '{weddings,candid}'
+    starting_price_inr = 15000, avatar_path = 'avatars/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-00000000000a-d.webp', specialties = '{weddings,candid}'
   where id = 'bbbbbbbb-0000-0000-0000-000000000001' $$, 'creator can fill in their details');
 select throws_ok($$ update public.creator_profiles set contact_phone = '12345' where owner_id = auth.uid() $$,
   '23514', null, 'phone numbers must be in +91… format');
@@ -45,12 +45,12 @@ select lives_ok($$ insert into public.creator_categories (creator_id, category_i
   select 'bbbbbbbb-0000-0000-0000-000000000001', id from public.categories where slug = 'photographers' $$,
   'creator can pick a category');
 select lives_ok($$ insert into public.portfolio_items (id, creator_id, image_path, thumb_path, width, height)
-  values ('bbbbbbbb-1111-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000001', 'p/1.webp', 'p/1t.webp', 1600, 1067),
-         ('bbbbbbbb-1111-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000001', 'p/2.webp', 'p/2t.webp', 1200, 1600),
-         ('bbbbbbbb-1111-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000001', 'p/3.webp', 'p/3t.webp', 1600, 1600) $$,
+  values ('bbbbbbbb-1111-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000001', 'portfolio/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000001-d.webp', 'portfolio/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000001-t.webp', 1600, 1067),
+         ('bbbbbbbb-1111-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000001', 'portfolio/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000002-d.webp', 'portfolio/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000002-t.webp', 1200, 1600),
+         ('bbbbbbbb-1111-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000001', 'portfolio/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000003-d.webp', 'portfolio/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000003-t.webp', 1600, 1600) $$,
   'creator can add portfolio images');
 select throws_ok($$ insert into public.portfolio_items (creator_id, image_path, thumb_path, width, height, status)
-  values ('bbbbbbbb-0000-0000-0000-000000000001', 'p/4.webp', 'p/4t.webp', 10, 10, 'hidden') $$,
+  values ('bbbbbbbb-0000-0000-0000-000000000001', 'portfolio/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000004-d.webp', 'portfolio/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000004-t.webp', 10, 10, 'hidden') $$,
   '42501', null, 'creator cannot add hidden items (moderation is admin-only)');
 select lives_ok($$ insert into public.services (id, creator_id, name, slug, starting_price_inr, status)
   values ('bbbbbbbb-2222-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000001',
@@ -121,10 +121,27 @@ select is((select status from public.portfolio_items where id = 'bbbbbbbb-1111-0
   'creator cannot un-hide an image an admin hid');
 reset role;
 
+-- Image paths must stay in the creator's own folder (audit H1) ---------------------
+select pg_temp.act_as('c3333333-3333-3333-3333-333333333333');
+select throws_ok($$ update public.creator_profiles
+  set avatar_path = 'avatars/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-00000000000a-d.webp' where owner_id = auth.uid() $$,
+  '23514', null, 'a creator cannot point their photo at another creator''s file');
+select throws_ok($$ insert into public.portfolio_items (creator_id, image_path, thumb_path, width, height)
+  values ('cccccccc-0000-0000-0000-000000000001', 'portfolio/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000001-d.webp',
+          'portfolio/bbbbbbbb-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000001-t.webp', 10, 10) $$,
+  '23514', null, 'a creator cannot add another creator''s file to their portfolio');
+select throws_ok($$ update public.services set cover_path = '../../etc/passwd'
+  where id = 'cccccccc-2222-0000-0000-000000000001' $$, '23514', null, 'cover paths must be media keys');
+select lives_ok($$ update public.creator_profiles
+  set avatar_path = 'avatars/cccccccc-0000-0000-0000-000000000001/00000000-0000-0000-0000-00000000000c-d.webp'
+  where owner_id = auth.uid() $$, 'a creator can use a file in their own folder');
+reset role;
+
 -- Suspended creator -------------------------------------------------------------------------
 select pg_temp.act_as('e5555555-5555-5555-5555-555555555555');
 select throws_ok($$ insert into public.portfolio_items (creator_id, image_path, thumb_path, width, height)
-  values ('eeeeeeee-0000-0000-0000-000000000001', 'x', 'y', 1, 1) $$, '42501', null,
+  values ('eeeeeeee-0000-0000-0000-000000000001', 'portfolio/eeeeeeee-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000001-d.webp',
+          'portfolio/eeeeeeee-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000001-t.webp', 1, 1) $$, '42501', null,
   'suspended creators cannot upload');
 reset role;
 

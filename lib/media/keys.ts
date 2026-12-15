@@ -22,3 +22,8 @@ export function isMediaKey(key: string): boolean {
 export function contentTypeForKey(key: string): string {
   return key.endsWith(".webp") ? "image/webp" : "image/jpeg";
 }
+
+/** True when `key` is a media key inside `creatorId`'s own folder. */
+export function isOwnedMediaKey(key: string, creatorId: string): boolean {
+  return isMediaKey(key) && key.split("/")[1] === creatorId;
+}

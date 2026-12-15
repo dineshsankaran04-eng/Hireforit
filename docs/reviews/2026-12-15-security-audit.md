@@ -50,3 +50,14 @@ Fix: hash the address (SHA-256) in the key.
 - The only key found in git history is the public local-development Supabase key in `.github/workflows/ci.yml` (same for every Supabase CLI install). No real secrets are committed.
 - `npm audit --omit=dev`: 0 known vulnerabilities.
 - Checked and fine: open redirects (`safeNextPath`), session handling and sign-out, admin and Studio guards, RLS on every table (95 pgTAP checks), phone-number privacy (column grants), server-computed plan prices, image upload checks by bytes and random keys, JSON-LD escaping, search input (parameterised; words split before building the query).
+
+## Pass B: fixes (15 Dec 2026)
+
+| Finding | Status       | Change                                                                                                                                                                                                                                                       |
+| ------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| H1      | Fixed        | Migration `20261215200000_media_paths_owned.sql`: check constraints keep avatar, cover and portfolio paths inside the owner's folder. `deleteImages(creatorId, keys)` skips keys outside that folder (`isOwnedMediaKey`). 4 new pgTAP checks, 1 unit test.   |
+| M1      | Partly fixed | Full CSP: `default-src 'self'`, images, fonts, Supabase connections, no frames, form targets. `script-src` still allows inline scripts (Next.js bootstrap); a nonce policy is a launch decision (Milestone 8). Checked with no CSP errors on the main pages. |
+| L1      | Fixed        | `submitPlan` applies the contact limit before calling or sharing.                                                                                                                                                                                            |
+| L2      | Fixed        | Studio actions validate ids (UUID) and argument types before anything else.                                                                                                                                                                                  |
+| L3      | Fixed        | Only known trigger messages are shown; anything else is generic.                                                                                                                                                                                             |
+| L4      | Fixed        | Email rate-limit keys use a SHA-256 hash of the address.                                                                                                                                                                                                     |

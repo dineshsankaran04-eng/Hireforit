@@ -13,10 +13,20 @@ import { planNextSteps, planSchema, type PlanInput, type PlanNextStep } from "./
 
 type PlanOutcome = { planId: string; total: number; href?: string };
 
+/** Friendly messages written by the saved_plans_prepare trigger; anything else stays generic (audit L3). */
+const PLAN_TRIGGER_MESSAGES: Record<string, string> = {
+  "You can keep up to 100 plans. Delete an old plan first.":
+    "You can keep up to 100 plans. Delete an old plan first.",
+  "Event date is in the past": "Pick an event date from today onwards.",
+  "Some options are not part of this package": "Some options changed. Please reload the page and try again.",
+  "Pick one duration": "Pick one duration.",
+};
+
 function planErrorMessage(code: string | undefined, message: string | undefined): string {
   if (code === "P0002") return "This package is no longer available.";
-  if (code === "23514") return message ?? "You have too many plans. Delete an old one first.";
-  if (code === "22023") return message ?? "Please check your choices.";
+  if ((code === "23514" || code === "22023") && message && PLAN_TRIGGER_MESSAGES[message]) {
+    return PLAN_TRIGGER_MESSAGES[message];
+  }
   return "We couldn't save your plan. Please try again.";
 }
 
@@ -37,6 +47,11 @@ export async function submitPlan(input: PlanInput, next: PlanNextStep): Promise<
   const account = await getActiveAccount();
   if (!account) return { ok: false, error: "Please sign in to save a plan." };
   if (!(await withinRateLimit(`plan:${account.id}`, rateRules.plansPerUser))) {
+    return { ok: false, error: "You're going a bit fast. Please try again in a few minutes." };
+  }
+
+  // Calling or sharing reveals a number, so it also counts toward the contact limit (audit L1).
+  if (next !== "save" && !(await withinRateLimit(`contact:${account.id}`, rateRules.contactRevealPerUser))) {
     return { ok: false, error: "You're going a bit fast. Please try again in a few minutes." };
   }
 
