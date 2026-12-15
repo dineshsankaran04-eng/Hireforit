@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { queryFailed } from "@/lib/supabase/query-error";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PAGE_SIZE, type SearchFilters, type Sort } from "./params";
 
@@ -44,10 +45,7 @@ async function queryCreators(query: CreatorQuery): Promise<{ items: CreatorCardD
     page_size: query.limit ?? PAGE_SIZE,
     page_offset: query.offset ?? 0,
   });
-  if (error) {
-    console.error("search_creators failed", error.code);
-    return { items: [], total: 0 };
-  }
+  if (error) throw queryFailed("search_creators", error);
   const rows = data ?? [];
   return {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- drop the count from each card
@@ -95,47 +93,53 @@ export type CategoryData = { id: string; name: string; slug: string; icon: strin
 
 export const listCategoryLinks = cache(async (): Promise<CategoryData[]> => {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("categories")
     .select("id, name, slug, icon")
     .eq("is_active", true)
     .order("sort_order");
+  if (error) throw queryFailed("listCategoryLinks", error);
   return data ?? [];
 });
 
 export const listCityLinks = cache(async () => {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("cities")
     .select("id, name, slug")
     .eq("is_active", true)
     .order("sort_order");
+  if (error) throw queryFailed("listCityLinks", error);
   return data ?? [];
 });
 
 export const listSpecialties = cache(async () => {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.rpc("popular_specialties", { max_items: 30 });
+  const { data, error } = await supabase.rpc("popular_specialties", { max_items: 30 });
+  if (error) throw queryFailed("listSpecialties", error);
   return (data ?? []).map((r) => r.specialty);
 });
 
 export async function listPopularWork(limit = 12) {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.rpc("popular_work", { max_items: limit });
+  const { data, error } = await supabase.rpc("popular_work", { max_items: limit });
+  if (error) throw queryFailed("listPopularWork", error);
   return data ?? [];
 }
 
 export async function listFeaturedServices(limit = 8) {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.rpc("featured_services", { max_items: limit });
+  const { data, error } = await supabase.rpc("featured_services", { max_items: limit });
+  if (error) throw queryFailed("listFeaturedServices", error);
   return data ?? [];
 }
 
 export async function listInterestSlugs(userId: string): Promise<string[]> {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("user_interests")
     .select("category:categories(slug)")
     .eq("user_id", userId);
+  if (error) throw queryFailed("listInterestSlugs", error);
   return (data ?? []).map((r) => r.category?.slug).filter((s): s is string => Boolean(s));
 }

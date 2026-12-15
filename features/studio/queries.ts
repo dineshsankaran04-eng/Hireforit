@@ -1,4 +1,5 @@
 import "server-only";
+import { queryFailed } from "@/lib/supabase/query-error";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -36,31 +37,33 @@ export type PublishGap =
 
 export async function listMyPortfolio(creatorId: string) {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("portfolio_items")
     .select("id, image_path, thumb_path, width, height, caption, sort_order, status")
     .eq("creator_id", creatorId)
     .is("deleted_at", null)
     .order("sort_order")
     .order("created_at");
+  if (error) throw queryFailed("listMyPortfolio", error);
   return data ?? [];
 }
 
 export async function listMyServices(creatorId: string) {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("services")
     .select("id, name, slug, starting_price_inr, status, cover_path, packages(count)")
     .eq("creator_id", creatorId)
     .is("deleted_at", null)
     .order("sort_order")
     .order("created_at");
+  if (error) throw queryFailed("listMyServices", error);
   return (data ?? []).map((s) => ({ ...s, packageCount: s.packages[0]?.count ?? 0 }));
 }
 
 export async function getMyService(creatorId: string, serviceId: string) {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("services")
     .select(
       `id, name, slug, description, starting_price_inr, duration_minutes, status, cover_path,
@@ -72,6 +75,7 @@ export async function getMyService(creatorId: string, serviceId: string) {
     .eq("creator_id", creatorId)
     .is("deleted_at", null)
     .maybeSingle();
+  if (error) throw queryFailed("getMyService", error);
   if (!data) return null;
   const packages = [...data.packages]
     .sort((a, b) => a.sort_order - b.sort_order)

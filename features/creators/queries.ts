@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { CreatorCardData } from "@/features/discovery/queries";
+import { queryFailed } from "@/lib/supabase/query-error";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -10,7 +11,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  */
 export const getCreatorPage = cache(async (slug: string) => {
   const supabase = await createSupabaseServerClient();
-  const { data: creator } = await supabase
+  const { data: creator, error } = await supabase
     .from("creator_profiles")
     .select(
       `id, owner_id, display_name, slug, bio, avatar_path, starting_price_inr, specialties, status,
@@ -21,32 +22,36 @@ export const getCreatorPage = cache(async (slug: string) => {
     .eq("slug", slug)
     .is("deleted_at", null)
     .maybeSingle();
+  if (error) throw queryFailed("getCreatorPage", error);
   if (!creator) return null;
 
-  const [{ data: portfolio }, { data: services }] = await Promise.all([
-    supabase
-      .from("portfolio_items")
-      .select("id, image_path, thumb_path, width, height, caption")
-      .eq("creator_id", creator.id)
-      .eq("status", "published")
-      .is("deleted_at", null)
-      .order("sort_order")
-      .order("created_at")
-      .limit(60),
-    supabase
-      .from("services")
-      .select(
-        `id, name, slug, description, cover_path, starting_price_inr, duration_minutes,
+  const [{ data: portfolio, error: portfolioError }, { data: services, error: servicesError }] =
+    await Promise.all([
+      supabase
+        .from("portfolio_items")
+        .select("id, image_path, thumb_path, width, height, caption")
+        .eq("creator_id", creator.id)
+        .eq("status", "published")
+        .is("deleted_at", null)
+        .order("sort_order")
+        .order("created_at")
+        .limit(60),
+      supabase
+        .from("services")
+        .select(
+          `id, name, slug, description, cover_path, starting_price_inr, duration_minutes,
          packages(id, name, price_inr, inclusions, sort_order,
            package_options(id, kind, label, price_delta_inr, is_default, sort_order))`,
-      )
-      .eq("creator_id", creator.id)
-      .eq("status", "published")
-      .is("deleted_at", null)
-      .order("sort_order")
-      .order("created_at"),
-  ]);
+        )
+        .eq("creator_id", creator.id)
+        .eq("status", "published")
+        .is("deleted_at", null)
+        .order("sort_order")
+        .order("created_at"),
+    ]);
 
+  if (portfolioError || servicesError)
+    throw queryFailed("getCreatorPage details", (portfolioError ?? servicesError)!);
   const { has_contact_phone, has_whatsapp, ...rest } = creator;
   return {
     ...rest,
@@ -71,11 +76,12 @@ export type CreatorPage = NonNullable<Awaited<ReturnType<typeof getCreatorPage>>
 /** Portfolio images a creator linked to one service (published only, via RLS). */
 export async function listServiceImages(serviceId: string) {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("service_portfolio_items")
     .select("item:portfolio_items(id, image_path, thumb_path, width, height, caption, status, deleted_at)")
     .eq("service_id", serviceId)
     .limit(24);
+  if (error) throw queryFailed("listServiceImages", error);
   return (data ?? [])
     .map((r) => r.item)
     .filter((i): i is NonNullable<typeof i> => Boolean(i) && i!.status === "published" && !i!.deleted_at);
@@ -95,7 +101,7 @@ export async function isCreatorSaved(userId: string, creatorId: string): Promise
 /** The signed-in person's saved creators that are still public, newest save first. */
 export async function listSavedCreators(userId: string): Promise<CreatorCardData[]> {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("saved_creators")
     .select(
       `created_at,
@@ -107,6 +113,7 @@ export async function listSavedCreators(userId: string): Promise<CreatorCardData
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(500);
+  if (error) throw queryFailed("listSavedCreators", error);
   return (data ?? []).flatMap(({ creator: c }) => {
     if (!c || c.status !== "published") return [];
     const cover = c.portfolio_items
