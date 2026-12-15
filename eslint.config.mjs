@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     "coverage/**",
+    // Vendored Claude Code skills (see .claude/skills/SOURCES.md)
+    ".claude/skills/**",
   ]),
 ]);
 
