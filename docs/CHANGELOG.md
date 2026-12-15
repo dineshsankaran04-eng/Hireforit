@@ -1,6 +1,6 @@
 # Changelog
 
-## Milestone 3 — Creator ecosystem (7 Dec 2026, awaiting approval)
+## Milestone 3 — Creator ecosystem (7 Dec 2026, approved 15 Dec 2026)
 
 - Studio: profile editor (photo, intro, city, phone, WhatsApp, categories, specialties, starting price), portfolio (multi-photo upload, captions, reorder, remove), services with cover photos, packages (inclusions) and planner options (durations and add-ons), linked portfolio photos.
 - Publish checklist on the Studio overview and profile page; the database refuses to publish an incomplete profile.

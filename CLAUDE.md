@@ -4,7 +4,7 @@ Guidance for AI coding agents and developers. Also read `AGENTS.md` (Next.js 16 
 
 ## Current milestone
 
-Milestone 3 (creator ecosystem) built on `feature/creator-ecosystem`, awaiting founder approval. Milestone 2 (authentication) is approved and live on the hosted Supabase project `hireforit-dev` (Mumbai). Next: Milestone 4 (customer discovery). Do not start it until the founder says so.
+Milestone 3 (creator ecosystem) approved and merged to `main` (15 Dec 2026). Milestone 4 (customer discovery) in progress on `feature/customer-discovery`. Milestone 2 (authentication) is live on the hosted Supabase project `hireforit-dev` (Mumbai).
 
 ## Read first
 

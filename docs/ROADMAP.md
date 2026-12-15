@@ -1,6 +1,6 @@
 # HireForIt Development Roadmap, Risks and Costs
 
-Status: Milestone 3 built, awaiting approval. Each milestone ends with a demo, a test report and a stop for founder approval. Nothing is pushed to GitHub without approval.
+Status: Milestone 3 approved (15 Dec 2026); Milestone 4 in progress. Each milestone ends with a demo, a test report and a stop for founder approval. Nothing is pushed to GitHub without approval.
 
 ## 1. Milestones
 
@@ -63,5 +63,6 @@ Prices checked 5 Dec 2026 from official pages; verify again before any upgrade.
 - [x] Milestone 0 drafted
 - [x] Milestone 0 approved by founder (5 Dec 2026)
 - [x] Milestone 1 approved (5 Dec 2026)
-- [x] Milestone 2 built, awaiting founder review and Supabase connection
-- [ ] Milestone 3 started
+- [x] Milestone 2 approved (6 Dec 2026)
+- [x] Milestone 3 approved (15 Dec 2026)
+- [ ] Milestone 4 started
