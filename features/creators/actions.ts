@@ -1,11 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "@/lib/config/zod";
 import { getActiveAccount } from "@/lib/auth/guards";
 import { loginHref } from "@/lib/auth/safe-next";
 import { rateRules, withinRateLimit } from "@/lib/security/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/utils/action-result";
+import { whatsappHref } from "@/lib/utils/whatsapp";
 import { startCreatorSchema } from "./schema";
 
 /**
@@ -60,31 +63,65 @@ export async function startCreatorProfile(_prev: ActionResult, formData: FormDat
 
 /**
  * Hands out a creator's phone or WhatsApp link to a signed-in person. Numbers never
- * appear in page HTML, so they can't be scraped in bulk. Milestone 4 adds logging of
- * each reveal as a contact intent (never a booking).
+ * appear in page HTML or the public API, so they can't be scraped in bulk. The database
+ * function logs each reveal as a contact intent (never a booking).
  */
 export async function revealContact(
   creatorId: string,
   channel: "call" | "whatsapp",
 ): Promise<ActionResult<{ href: string }>> {
+  if (!z.uuid().safeParse(creatorId).success || !["call", "whatsapp"].includes(channel)) {
+    return { ok: false, error: "This creator isn't available." };
+  }
   const account = await getActiveAccount();
   if (!account) return { ok: false, error: "Please sign in to contact creators." };
   if (!(await withinRateLimit(`contact:${account.id}`, rateRules.contactRevealPerUser))) {
     return { ok: false, error: "You're going a bit fast. Please try again in a few minutes." };
   }
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
-    .from("creator_profiles")
-    .select("display_name, contact_phone, whatsapp_phone, status")
-    .eq("id", creatorId)
-    .maybeSingle();
-  if (!data || data.status !== "published") return { ok: false, error: "This creator isn't available." };
-  if (channel === "call") {
-    return data.contact_phone
-      ? { ok: true, data: { href: `tel:${data.contact_phone}` } }
-      : { ok: false, error: "This creator hasn't added a phone number." };
+  const [{ data: phone, error }, { data: creator }] = await Promise.all([
+    supabase.rpc("reveal_creator_contact", { target: creatorId, channel }),
+    supabase.from("creator_profiles").select("display_name").eq("id", creatorId).maybeSingle(),
+  ]);
+  if (error || !creator) return { ok: false, error: "This creator isn't available." };
+  if (!phone) {
+    return {
+      ok: false,
+      error:
+        channel === "call"
+          ? "This creator hasn't added a phone number."
+          : "This creator hasn't added a WhatsApp number.",
+    };
   }
-  if (!data.whatsapp_phone) return { ok: false, error: "This creator hasn't added a WhatsApp number." };
-  const text = encodeURIComponent(`Hi ${data.display_name}, I found you on HireForIt.`);
-  return { ok: true, data: { href: `https://wa.me/${data.whatsapp_phone.slice(1)}?text=${text}` } };
+  if (channel === "call") return { ok: true, data: { href: `tel:${phone}` } };
+  return {
+    ok: true,
+    data: { href: whatsappHref(phone, `Hi ${creator.display_name}, I found you on HireForIt.`) },
+  };
+}
+
+/** Saves or un-saves a creator for the signed-in person. */
+export async function setCreatorSaved(creatorId: string, saved: boolean): Promise<ActionResult> {
+  if (!z.uuid().safeParse(creatorId).success) return { ok: false, error: "This creator isn't available." };
+  const account = await getActiveAccount();
+  if (!account) return { ok: false, error: "Please sign in to save creators." };
+  if (!(await withinRateLimit(`save:${account.id}`, rateRules.savesPerUser))) {
+    return { ok: false, error: "You're going a bit fast. Please try again in a few minutes." };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = saved
+    ? await supabase
+        .from("saved_creators")
+        .upsert(
+          { user_id: account.id, creator_id: creatorId },
+          { onConflict: "user_id,creator_id", ignoreDuplicates: true },
+        )
+    : await supabase.from("saved_creators").delete().eq("user_id", account.id).eq("creator_id", creatorId);
+  if (error) {
+    if (error.code === "23514") return { ok: false, error: "You can save up to 500 creators." };
+    console.error("save creator failed", error.code);
+    return { ok: false, error: "We couldn't update your saved creators. Please try again." };
+  }
+  revalidatePath("/saved");
+  return { ok: true };
 }

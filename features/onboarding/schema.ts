@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/config/zod";
 
 export const onboardingSchema = z.object({
   fullName: z.string().trim().min(1, "Tell us your name").max(80, "Keep it under 80 characters"),

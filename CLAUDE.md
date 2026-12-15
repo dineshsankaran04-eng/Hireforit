@@ -4,7 +4,7 @@ Guidance for AI coding agents and developers. Also read `AGENTS.md` (Next.js 16 
 
 ## Current milestone
 
-Milestone 3 (creator ecosystem) approved and merged to `main` (15 Dec 2026). Milestone 4 (customer discovery) in progress on `feature/customer-discovery`. Milestone 2 (authentication) is live on the hosted Supabase project `hireforit-dev` (Mumbai).
+Milestone 3 (creator ecosystem) approved and merged to `main` (15 Dec 2026). Milestone 4 (customer discovery) built on `feature/customer-discovery`, awaiting founder approval. Next: Milestone 5 (Explore); do not start it until the founder says so. Milestone 2 (authentication) is live on the hosted Supabase project `hireforit-dev` (Mumbai).
 
 ## Read first
 
@@ -19,6 +19,9 @@ Milestone 3 (creator ecosystem) approved and merged to `main` (15 Dec 2026). Mil
 - Package planner is in V1; prices are always recomputed on the server.
 - No payments, bookings, calendars, chat or other out-of-scope features. Ideas go to `docs/FUTURE_ROADMAP.md`.
 - Every table has RLS, with pgTAP tests in `supabase/tests`. Every write is a server action: Zod → `getActiveAccount()`/guards in `lib/auth` → permission check → write.
+- Phone numbers: never select `contact_phone`/`whatsapp_phone` from pages; use `has_contact_phone`/`has_whatsapp`, and the `reveal_creator_contact`/`share_plan`/`my_creator_contact` functions. New `creator_profiles` columns pages need go into its column select grant.
+- Import Zod as `import { z } from "@/lib/config/zod"` (jitless mode for the CSP).
+- Image paths stored in the database must be inside the owner's folder (`<kind>/<creator id>/…`); delete files only with `deleteImages(creatorId, keys)`.
 - Every new table states its grants to `anon`, `authenticated` and `service_role` in its migration (hosted projects have no default grants).
 - After a migration, regenerate types: `npm run db:types`.
 - Service-role client only via `lib/supabase/admin.ts`, server-side.
@@ -29,6 +32,18 @@ Milestone 3 (creator ecosystem) approved and merged to `main` (15 Dec 2026). Mil
 - Prices: "Starting from ₹X" / "From ₹X". Experiences are never labelled "verified".
 - Keep docs accurate to what's built.
 
+## Skills and the per-milestone quality routine
+
+Project skills live in `.claude/skills/` (Impeccable, owasp-security, web quality) and official plugins are enabled in `.claude/settings.json` (frontend-design, security-guidance, pr-review-toolkit). See `.claude/skills/SOURCES.md`. Design work follows `PRODUCT.md` and `DESIGN.md`; refine the existing look, don't replace it. Security reviewers also read `.claude/claude-security-guidance.md`.
+
+At the end of every milestone, before asking for approval, on that milestone's changes only, committing after each:
+
+1. Security review with owasp-security; fix High and Medium findings.
+2. Code review and cleanup (pr-review-toolkit criteria: bugs, silent failures, simplification); behaviour unchanged.
+3. Design check with Impeccable's detector on the new pages, phone and desktop (`.claude/skills/impeccable/scripts/impeccable detect --json --viewport 390x844 <urls>`).
+4. Web quality audit (Lighthouse: performance, accessibility, SEO, best practices).
+   Record results in `docs/reviews/`. The first full pass is `docs/reviews/2026-12-15-quality-pass.md`.
+
 ## Commands
 
 `npm run dev` · `npm run check` · `npm run build` · `npm run test:e2e` · `npm run cf:build` · `npm run db:new <name>` · `npm run db:reset`
@@ -37,6 +52,6 @@ Milestone 3 (creator ecosystem) approved and merged to `main` (15 Dec 2026). Mil
 
 - OpenNext Cloudflare build isn't fully supported on Windows; use CI or WSL.
 - Build prints a "middleware is deprecated" notice; intentional (see ARCHITECTURE.md section 9).
-- Studio Experiences, Notifications, Analytics, Settings and all Admin sections are placeholders until Milestones 6–7; access checks are live.
+- Explore is a placeholder until Milestone 5. Studio Experiences, Notifications, Analytics, Settings and all Admin sections are placeholders until Milestones 6–7; access checks are live.
 - Images: `.media/` folder locally (`npm run db:seed-media` for demo images); R2 binding `MEDIA` in production (docs/ARCHITECTURE.md section 6).
 - Browser tests for sign-in need local Supabase (`npm run db:start`, Docker).

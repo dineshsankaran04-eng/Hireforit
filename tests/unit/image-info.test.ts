@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { readImageInfo } from "@/lib/media/image-info";
-import { isMediaKey, mediaKey, newMediaBase } from "@/lib/media/keys";
+import { isMediaKey, isOwnedMediaKey, mediaKey, newMediaBase } from "@/lib/media/keys";
 
 const fixture = (name: string) => new Uint8Array(readFileSync(`tests/fixtures/images/${name}`));
 
@@ -32,5 +32,13 @@ describe("media keys", () => {
   it("rejects path tricks", () => {
     expect(isMediaKey("../.env.local")).toBe(false);
     expect(isMediaKey(`portfolio/${crypto.randomUUID()}/../../x-d.webp`)).toBe(false);
+  });
+
+  it("only treats keys in a creator's own folder as theirs", () => {
+    const mine = crypto.randomUUID();
+    const key = mediaKey(newMediaBase("avatars", mine), "d", "webp");
+    expect(isOwnedMediaKey(key, mine)).toBe(true);
+    expect(isOwnedMediaKey(key, crypto.randomUUID())).toBe(false);
+    expect(isOwnedMediaKey(`avatars/${mine}/../x-d.webp`, mine)).toBe(false);
   });
 });

@@ -1,20 +1,51 @@
 import type { NextConfig } from "next";
 
+/** Origin of a configured URL, or null when unset or invalid. */
+function originOf(value: string | undefined): string | null {
+  try {
+    return value ? new URL(value).origin : null;
+  } catch {
+    return null;
+  }
+}
+
+const isDev = process.env.NODE_ENV !== "production";
+const supabaseOrigin = originOf(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const mediaOrigin = originOf(process.env.NEXT_PUBLIC_MEDIA_BASE_URL);
+
 /**
- * Security headers for every response (docs/SECURITY.md section 5).
- * The Content-Security-Policy is tightened further once Supabase, Google and
- * R2 image origins are configured in Milestones 2-3.
+ * Content-Security-Policy (docs/SECURITY.md section 5; audit finding M1).
+ * Resources may only come from this site, Supabase (sign-in and data) and the image
+ * bucket. Scripts still allow inline code because Next.js adds inline bootstrap scripts;
+ * a nonce-based script policy would force every page to render per request, so it is
+ * decided at launch (Milestone 8).
  */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  ["img-src 'self' data: blob:", mediaOrigin].filter(Boolean).join(" "),
+  "font-src 'self' data:",
+  ["connect-src 'self'", supabaseOrigin, supabaseOrigin?.replace(/^http/, "ws"), isDev ? "ws: wss:" : null]
+    .filter(Boolean)
+    .join(" "),
+  "frame-src 'none'",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://accounts.google.com" + (supabaseOrigin ? ` ${supabaseOrigin}` : ""),
+  "object-src 'none'",
+].join("; ");
+
+/** Security headers for every response (docs/SECURITY.md section 5). */
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
-  {
-    key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
-  },
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
 ];
 
 const nextConfig: NextConfig = {

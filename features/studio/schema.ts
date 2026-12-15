@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/config/zod";
 import { SLUG_PATTERN } from "@/features/creators/slug";
 
 /**

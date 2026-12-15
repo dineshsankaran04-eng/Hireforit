@@ -1,6 +1,6 @@
 import "server-only";
 import { readImageInfo, type ImageInfo } from "./image-info";
-import { mediaKey, newMediaBase, type MediaKind } from "./keys";
+import { isOwnedMediaKey, mediaKey, newMediaBase, type MediaKind } from "./keys";
 import { imageSizes } from "./sizes";
 import { getMediaStore } from "./store";
 
@@ -49,9 +49,14 @@ export async function storeImagePair(
   return { ok: true, displayKey, thumbKey, width: displayInfo.width, height: displayInfo.height };
 }
 
-/** Removes stored files; failures are logged, never shown (the database row is the source of truth). */
-export async function deleteImages(keys: (string | null | undefined)[]): Promise<void> {
-  const list = keys.filter((k): k is string => Boolean(k));
+/**
+ * Removes stored files that belong to `creatorId`. Keys outside that creator's own
+ * folder (or not media keys at all) are skipped, so a tampered database row can
+ * never make the server delete someone else's image (security audit H1).
+ * Failures are logged, never shown: the database row is the source of truth.
+ */
+export async function deleteImages(creatorId: string, keys: (string | null | undefined)[]): Promise<void> {
+  const list = keys.filter((k): k is string => Boolean(k) && isOwnedMediaKey(k!, creatorId));
   if (!list.length) return;
   try {
     await getMediaStore().delete(list);

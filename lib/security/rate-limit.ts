@@ -7,11 +7,14 @@ export type RateRule = { max: number; windowSeconds: number };
 /** Limits used across the app. Tune here, in one place. */
 export const rateRules = {
   loginPerEmail: { max: 5, windowSeconds: 15 * 60 },
-  loginPerIp: { max: 20, windowSeconds: 60 * 60 },
+  // Generous: Indian mobile networks put many people behind one IP (carrier NAT).
+  loginPerIp: { max: 60, windowSeconds: 60 * 60 },
   verifyPerEmail: { max: 10, windowSeconds: 15 * 60 },
   creatorCreatePerUser: { max: 5, windowSeconds: 24 * 60 * 60 },
   uploadsPerUser: { max: 60, windowSeconds: 60 * 60 },
   contactRevealPerUser: { max: 30, windowSeconds: 60 * 60 },
+  savesPerUser: { max: 120, windowSeconds: 60 * 60 },
+  plansPerUser: { max: 60, windowSeconds: 60 * 60 },
   studioWritesPerUser: { max: 300, windowSeconds: 60 * 60 },
 } satisfies Record<string, RateRule>;
 
@@ -22,6 +25,15 @@ export const rateRules = {
  * skipped in development and enforced as "blocked" in production, so a missing
  * key can never silently switch protection off in production.
  */
+/**
+ * SHA-256 of a personal value (such as an email address) for use in a rate-limit key,
+ * so the rate_limits table never stores the value itself (audit L4).
+ */
+export async function hashForKey(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value.trim().toLowerCase()));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function withinRateLimit(bucket: string, rule: RateRule): Promise<boolean> {
   const { SUPABASE_SERVICE_ROLE_KEY } = getServerEnv();
   if (!SUPABASE_SERVICE_ROLE_KEY) {

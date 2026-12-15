@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "@/lib/config/zod";
 import { getActiveAccount } from "@/lib/auth/guards";
 import { deleteImages, storeImagePair } from "@/lib/media/upload";
 import { rateRules, withinRateLimit } from "@/lib/security/rate-limit";
@@ -23,6 +24,14 @@ const fail = (error: string, fieldErrors?: Record<string, string[] | undefined>)
   fieldErrors,
 });
 const CHECK_FORM = "Please check the form";
+
+/*
+ * Server action arguments come straight from the browser and aren't type-checked at run
+ * time, so ids and plain values are validated before anything else (audit L2).
+ */
+const uuid = z.uuid();
+const validIds = (...values: unknown[]) => values.every((v) => uuid.safeParse(v).success);
+const NOT_FOUND: ActionResult = { ok: false, error: "That item wasn't found. Please reload the page." };
 const TRY_AGAIN = "We couldn't save that. Please try again.";
 
 async function currentCreator(kind: "write" | "upload" = "write"): Promise<Creator | ActionResult> {
@@ -143,16 +152,17 @@ export async function uploadAvatar(formData: FormData): Promise<ActionResult<{ p
     .update({ avatar_path: stored.displayKey })
     .eq("id", me.creatorId);
   if (error) {
-    await deleteImages([stored.displayKey, stored.thumbKey]);
+    await deleteImages(me.creatorId, [stored.displayKey, stored.thumbKey]);
     return fail(TRY_AGAIN) as ActionResult<{ path: string }>;
   }
   const old = before?.avatar_path;
-  if (old) await deleteImages([old, old.replace(/-d\.(webp|jpg)$/, "-t.$1")]);
+  if (old) await deleteImages(me.creatorId, [old, old.replace(/-d\.(webp|jpg)$/, "-t.$1")]);
   refresh(me.slug, "/studio", "/studio/profile");
   return { ok: true, data: { path: stored.displayKey }, message: "Photo updated" };
 }
 
 export async function setPublished(publish: boolean): Promise<ActionResult> {
+  if (typeof publish !== "boolean") return NOT_FOUND;
   const me = await currentCreator();
   if (!isCreator(me)) return me;
   const supabase = await createSupabaseServerClient();
@@ -200,7 +210,7 @@ export async function addPortfolioImage(formData: FormData): Promise<ActionResul
     sort_order: (count ?? 0) + 1,
   });
   if (error) {
-    await deleteImages([stored.displayKey, stored.thumbKey]);
+    await deleteImages(me.creatorId, [stored.displayKey, stored.thumbKey]);
     return fail(TRY_AGAIN);
   }
   refresh(me.slug, "/studio", "/studio/portfolio");
@@ -208,6 +218,7 @@ export async function addPortfolioImage(formData: FormData): Promise<ActionResul
 }
 
 export async function updateCaption(itemId: string, caption: string): Promise<ActionResult> {
+  if (!validIds(itemId) || typeof caption !== "string") return NOT_FOUND;
   const me = await currentCreator();
   if (!isCreator(me)) return me;
   const supabase = await createSupabaseServerClient();
@@ -223,6 +234,7 @@ export async function updateCaption(itemId: string, caption: string): Promise<Ac
 
 /** Moves a photo one place earlier or later by swapping sort positions. */
 export async function movePortfolioItem(itemId: string, direction: "up" | "down"): Promise<ActionResult> {
+  if (!validIds(itemId) || (direction !== "up" && direction !== "down")) return NOT_FOUND;
   const me = await currentCreator();
   if (!isCreator(me)) return me;
   const supabase = await createSupabaseServerClient();
@@ -253,6 +265,7 @@ export async function movePortfolioItem(itemId: string, direction: "up" | "down"
 }
 
 export async function deletePortfolioItem(itemId: string): Promise<ActionResult> {
+  if (!validIds(itemId)) return NOT_FOUND;
   const me = await currentCreator();
   if (!isCreator(me)) return me;
   const supabase = await createSupabaseServerClient();
@@ -272,7 +285,7 @@ export async function deletePortfolioItem(itemId: string): Promise<ActionResult>
     .eq("creator_id", me.creatorId);
   if (error) return fail(TRY_AGAIN);
   await supabase.from("service_portfolio_items").delete().eq("portfolio_item_id", itemId);
-  await deleteImages([item.image_path, item.thumb_path]);
+  await deleteImages(me.creatorId, [item.image_path, item.thumb_path]);
   refresh(me.slug, "/studio", "/studio/portfolio");
   return { ok: true, message: "Photo removed" };
 }
@@ -337,6 +350,7 @@ export async function updateService(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
+  if (!validIds(serviceId)) return NOT_FOUND;
   const parsed = parseService(formData);
   if (!parsed.success) return fail(CHECK_FORM, parsed.error.flatten().fieldErrors);
   const me = await currentCreator();
@@ -361,6 +375,7 @@ export async function updateService(
 }
 
 export async function uploadServiceCover(serviceId: string, formData: FormData): Promise<ActionResult> {
+  if (!validIds(serviceId)) return NOT_FOUND;
   const me = await currentCreator("upload");
   if (!isCreator(me)) return me;
   const supabase = await createSupabaseServerClient();
@@ -380,16 +395,17 @@ export async function uploadServiceCover(serviceId: string, formData: FormData):
     .eq("id", serviceId)
     .eq("creator_id", me.creatorId);
   if (error) {
-    await deleteImages([stored.displayKey, stored.thumbKey]);
+    await deleteImages(me.creatorId, [stored.displayKey, stored.thumbKey]);
     return fail(TRY_AGAIN);
   }
   const old = service.cover_path;
-  if (old) await deleteImages([old, old.replace(/-d\.(webp|jpg)$/, "-t.$1")]);
+  if (old) await deleteImages(me.creatorId, [old, old.replace(/-d\.(webp|jpg)$/, "-t.$1")]);
   refresh(me.slug, "/studio/services", `/studio/services/${serviceId}`);
   return { ok: true, message: "Cover updated" };
 }
 
 export async function deleteService(serviceId: string): Promise<ActionResult> {
+  if (!validIds(serviceId)) return NOT_FOUND;
   const me = await currentCreator();
   if (!isCreator(me)) return me;
   const supabase = await createSupabaseServerClient();
@@ -408,12 +424,14 @@ export async function deleteService(serviceId: string): Promise<ActionResult> {
     .eq("creator_id", me.creatorId);
   if (error) return fail(TRY_AGAIN);
   const old = service.cover_path;
-  if (old) await deleteImages([old, old.replace(/-d\.(webp|jpg)$/, "-t.$1")]);
+  if (old) await deleteImages(me.creatorId, [old, old.replace(/-d\.(webp|jpg)$/, "-t.$1")]);
   refresh(me.slug, "/studio", "/studio/services");
   return { ok: true, message: "Service removed" };
 }
 
 export async function setServiceImages(serviceId: string, itemIds: string[]): Promise<ActionResult> {
+  if (!validIds(serviceId) || !Array.isArray(itemIds) || !validIds(...itemIds.slice(0, 100)))
+    return NOT_FOUND;
   const me = await currentCreator();
   if (!isCreator(me)) return me;
   const ids = [...new Set(itemIds)].slice(0, 30);
@@ -445,6 +463,9 @@ export async function savePackage(
   packageId: string | null,
   input: PackageInput,
 ): Promise<ActionResult<{ id: string }>> {
+  if (!validIds(serviceId) || (packageId !== null && !validIds(packageId))) {
+    return NOT_FOUND as ActionResult<{ id: string }>;
+  }
   const parsed = packageSchema.safeParse(input);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
@@ -515,6 +536,7 @@ export async function savePackage(
 }
 
 export async function deletePackage(serviceId: string, packageId: string): Promise<ActionResult> {
+  if (!validIds(serviceId, packageId)) return NOT_FOUND;
   const me = await currentCreator();
   if (!isCreator(me)) return me;
   const supabase = await createSupabaseServerClient();

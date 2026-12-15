@@ -5,7 +5,7 @@ import { absoluteUrl } from "@/lib/config/site-url";
 import { pathAfterSignIn } from "@/lib/auth/after-sign-in";
 import { safeNextPath } from "@/lib/auth/safe-next";
 import { getClientIp } from "@/lib/security/request";
-import { rateRules, withinRateLimit } from "@/lib/security/rate-limit";
+import { hashForKey, rateRules, withinRateLimit } from "@/lib/security/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/utils/action-result";
 import { codeSchema, emailSchema } from "./schema";
@@ -23,9 +23,9 @@ export async function sendEmailCode(_prev: EmailStepState, formData: FormData): 
   const { email } = parsed.data;
   const next = safeNextPath(parsed.data.next);
 
-  const ip = await getClientIp();
+  const [ip, emailKey] = await Promise.all([getClientIp(), hashForKey(email)]);
   const [byEmail, byIp] = await Promise.all([
-    withinRateLimit(`login:email:${email}`, rateRules.loginPerEmail),
+    withinRateLimit(`login:email:${emailKey}`, rateRules.loginPerEmail),
     withinRateLimit(`login:ip:${ip}`, rateRules.loginPerIp),
   ]);
   if (!byEmail || !byIp) return { ok: false, error: TOO_MANY };
@@ -61,7 +61,7 @@ export async function verifyEmailCode(_prev: ActionResult, formData: FormData): 
     return { ok: false, error: "Check the code", fieldErrors: parsed.error.flatten().fieldErrors };
   }
   const { email, code } = parsed.data;
-  if (!(await withinRateLimit(`verify:email:${email}`, rateRules.verifyPerEmail))) {
+  if (!(await withinRateLimit(`verify:email:${await hashForKey(email)}`, rateRules.verifyPerEmail))) {
     return { ok: false, error: TOO_MANY };
   }
 

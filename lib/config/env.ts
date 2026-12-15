@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/config/zod";
 
 /**
  * Environment variables, validated at start-up.

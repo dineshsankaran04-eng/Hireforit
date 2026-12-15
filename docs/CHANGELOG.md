@@ -1,5 +1,28 @@
 # Changelog
 
+## Skills setup and quality pass (15 Dec 2026, branch `quality-pass`, awaiting approval)
+
+- Project skills: Impeccable, owasp-security and Addy Osmani's web quality skills in `.claude/skills/`; Anthropic's frontend-design, security-guidance and pr-review-toolkit plugins enabled in `.claude/settings.json`. `PRODUCT.md` and `DESIGN.md` record the product and the existing design for them.
+- Security (report: `docs/reviews/2026-12-15-security-audit.md`): image paths are locked to the owner's folder (a creator could previously delete another creator's photos through the database API); fuller Content-Security-Policy; planner calls count toward the contact limit; Studio actions check their inputs; database messages no longer reach people; email addresses are hashed in rate-limit records.
+- Reliability: failed database reads show the error screen instead of empty lists.
+- Design and accessibility: better text contrast on the purple hero and sign-in panel, darker form placeholders, correct heading order on results, fewer one-word last lines.
+- Lighthouse (mobile): accessibility 100 on all main pages; performance 85–96. Report: `docs/reviews/2026-12-15-quality-pass.md`.
+- Server key fix: the service role can now run the helper functions that profile and creator triggers call (hosted projects have no default grants, so its updates to profiles failed). Migration `20261215300000_service_role_function_grants.sql`, pgTAP `service_role_grants.test.sql`.
+- Database: new migration `20261215200000_media_paths_owned.sql` (needs a Run in Supabase after Milestone 4's). 99 RLS checks, 57 unit tests, 44 browser tests pass.
+
+## Milestone 4 — Customer discovery (15 Dec 2026, awaiting approval)
+
+- Home: search, categories, recommended for you (from interests), near you (your city), popular creators, featured services, popular work.
+- Search `/search` and category pages `/category/{slug}`: words match name, category, specialty, city and service names (prefix match, accent-insensitive); filters for category, city, budget and specialty; sorting; page links; shareable URLs; falls back to any-word matches.
+- Service pages `/creator/{slug}/services/{service}` with linked photos and the **package planner**: pick a package, duration and add-ons, event date, city and requirements; live estimate; Share plan on WhatsApp, Call creator, Copy plan. "Creator confirms the final price. No payment is collected on HireForIt. Contact does not confirm a booking."
+- **My plans** `/plans`: saved plans with the estimate worked out by the database, share again, copy, delete.
+- **Saved** creators: Save on a creator page (finishes by itself after sign-in), list in Saved. Account menu links to Saved and My plans.
+- Contact taps (call, WhatsApp, plan shared) logged as contact intents; popularity from saves and contacts.
+- Security: phone numbers can no longer be read through the public database API at all; only revealed one at a time to signed-in people.
+- SEO: `sitemap.xml` (home, categories, creators, services), page titles and share previews for category and service pages, structured data on creator pages; search result pages are not indexed.
+- Sign-in limit per IP raised from 20 to 60 an hour (mobile networks share IPs).
+- Tests: 95 RLS checks (41 new), 56 unit tests, 44 browser tests (mobile + desktop) including search, filters, saving and the planner.
+
 ## Milestone 3 — Creator ecosystem (7 Dec 2026, approved 15 Dec 2026)
 
 - Studio: profile editor (photo, intro, city, phone, WhatsApp, categories, specialties, starting price), portfolio (multi-photo upload, captions, reorder, remove), services with cover photos, packages (inclusions) and planner options (durations and add-ons), linked portfolio photos.

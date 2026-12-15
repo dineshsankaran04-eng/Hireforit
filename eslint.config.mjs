@@ -18,7 +18,20 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     "coverage/**",
+    // Vendored Claude Code skills (see .claude/skills/SOURCES.md)
+    ".claude/skills/**",
   ]),
+  {
+    // Zod is configured for our Content-Security-Policy in one place (lib/config/zod.ts).
+    files: ["**/*.{ts,tsx}"],
+    ignores: ["lib/config/zod.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { paths: [{ name: "zod", message: 'Import { z } from "@/lib/config/zod" instead.' }] },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;

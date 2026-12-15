@@ -3,6 +3,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(24);
 
+-- Start from an empty app (local demo data is removed inside this rolled-back transaction).
+delete from auth.users where email like '%@demo.test';
+
 -- Test identities ----------------------------------------------------------
 insert into auth.users (id, email, raw_user_meta_data) values
   ('11111111-1111-1111-1111-111111111111', 'customer@test.local', '{"full_name":"Asha Customer"}'),
@@ -31,7 +34,7 @@ set local role anon;
 select throws_ok($$ select count(*) from public.profiles $$, '42501', null, 'anon cannot read profiles');
 select ok((select count(*) from public.categories) >= 10, 'anon can read categories');
 select ok((select count(*) from public.cities) >= 12, 'anon can read cities');
-select is((select count(*) from public.creator_profiles)::int, 0, 'anon cannot see draft creator profiles');
+select is((select count(*) from public.creator_profiles where status <> 'published')::int, 0, 'anon cannot see draft creator profiles');
 select throws_ok($$ insert into public.categories (name, slug) values ('X', 'x') $$, '42501', null,
   'anon cannot add categories');
 reset role;
@@ -64,7 +67,7 @@ reset role;
 
 -- Creator ------------------------------------------------------------------------
 select pg_temp.act_as('22222222-2222-2222-2222-222222222222');
-select is((select count(*) from public.creator_profiles)::int, 1, 'creator sees their own draft');
+select is((select count(*) from public.creator_profiles where status <> 'published')::int, 1, 'creator sees their own draft');
 select lives_ok($$ update public.creator_profiles set display_name = 'Ravi Photos' where owner_id = auth.uid() $$,
   'creator can edit their profile');
 select throws_ok($$ update public.creator_profiles set status = 'suspended' where owner_id = auth.uid() $$,
