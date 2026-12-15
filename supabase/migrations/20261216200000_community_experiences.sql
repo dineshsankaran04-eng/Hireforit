@@ -32,6 +32,8 @@ create table public.experiences (
 );
 create index experiences_creator_idx on public.experiences (creator_id, created_at desc) where deleted_at is null;
 create index experiences_author_idx on public.experiences (author_id, created_at desc) where deleted_at is null;
+-- One live experience per person per creator, so ratings can't be stuffed (security review M1).
+create unique index experiences_one_per_creator on public.experiences (author_id, creator_id) where deleted_at is null;
 create trigger experiences_updated_at before update on public.experiences
   for each row execute function public.set_updated_at();
 

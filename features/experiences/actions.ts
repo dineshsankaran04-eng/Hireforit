@@ -46,6 +46,8 @@ function formFields(formData: FormData) {
 
 /** Messages for the database's own rule errors. */
 function databaseMessage(code: string | undefined): string {
+  if (code === "23505")
+    return "You've already shared an experience about this creator. You can edit it from your account.";
   if (code === "P0002") return "That creator or service isn't available any more.";
   if (code === "42501") return "You can't share an experience about your own profile.";
   return TRY_AGAIN;

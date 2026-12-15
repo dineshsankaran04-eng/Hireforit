@@ -1,7 +1,7 @@
 -- Tests for Milestone 6 (community experiences, reports, notifications). Run: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(37);
+select plan(38);
 
 delete from auth.users where email like '%@demo.test';
 
@@ -78,6 +78,9 @@ select throws_ok($$ insert into public.experiences (creator_id, service_id, titl
 select throws_ok($$ insert into public.experiences (creator_id, title, body)
   values ('cccccccc-0000-0000-0000-000000000001', 'No consent', 'Consent is required to post this.') $$,
   '23502', null, 'consent is required');
+select throws_ok($$ insert into public.experiences (creator_id, title, body, consent_at)
+  values ('cccccccc-0000-0000-0000-000000000001', 'Second one', 'A second experience about the same creator.', now()) $$,
+  '23505', null, 'one live experience per person per creator');
 select throws_ok($$ update public.experiences set status = 'published', report_count = 0
   where id = 'eeeeeeee-0000-0000-0000-000000000001' $$, '42501', null, 'authors cannot change status');
 select lives_ok($$ update public.experiences set title = 'Great pre-wedding shoot'

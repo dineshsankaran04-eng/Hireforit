@@ -142,7 +142,7 @@ EXPERIENCES = [
 for n, (title, body, rating) in enumerate(EXPERIENCES):
     creator_index = n % 6 + 1
     cid = uid("creator", str(creator_index))
-    author = uid("user", f"customer{n % 3 + 1}")
+    author = uid("user", f"customer{(n // 6 + n) % 3 + 1}")
     eid = uid("experience", str(n))
     sql.append(f"insert into public.experiences (id, author_id, creator_id, service_id, title, body, rating, city_id, consent_at) values "
                f"({q(eid)}, {q(author)}, {q(cid)}, {q(uid('service', cid))}, {q(title)}, {q(body)}, {rating}, "
