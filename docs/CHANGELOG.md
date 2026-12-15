@@ -1,6 +1,6 @@
 # Changelog
 
-## Milestone 5 — Explore (16 Dec 2026, awaiting approval)
+## Milestone 5 — Explore (15 Dec 2026, approved, merged)
 
 - `/explore`: Pinterest-style masonry of published portfolio images, newest first, with category filters. Columns are balanced from stored image sizes (2 on phones, 3 on tablets, 4 on desktop), so nothing jumps while more load.
 - Infinite scroll with cursor pagination (`created_at`, `id`): pages never repeat. Without JavaScript, a "Show more" link opens the next page.

@@ -4,7 +4,7 @@ Guidance for AI coding agents and developers. Also read `AGENTS.md` (Next.js 16 
 
 ## Current milestone
 
-Milestones 3 (creator ecosystem) and 4 (customer discovery) approved and merged to `main` (15 Dec 2026), with the skills setup and quality pass. Milestone 5 (Explore) built on `feature/explore`, awaiting founder approval; do not start Milestone 6 until the founder says so. Milestones 2–4 are live on the hosted Supabase project `hireforit-dev` (Mumbai).
+Milestones 3 (creator ecosystem) and 4 (customer discovery) approved and merged to `main` (15 Dec 2026), with the skills setup and quality pass. Milestone 5 (Explore) approved and merged (15 Dec 2026). Next: Milestone 6; do not start it until the founder says so. Milestones 2–5 are live on the hosted Supabase project `hireforit-dev` (Mumbai).
 
 ## Read first
 
