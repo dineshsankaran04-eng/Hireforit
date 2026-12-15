@@ -1,6 +1,6 @@
 # Changelog
 
-## Skills setup and quality pass (15 Dec 2026, branch `quality-pass`, awaiting approval)
+## Skills setup and quality pass (15 Dec 2026, approved, merged)
 
 - Project skills: Impeccable, owasp-security and Addy Osmani's web quality skills in `.claude/skills/`; Anthropic's frontend-design, security-guidance and pr-review-toolkit plugins enabled in `.claude/settings.json`. `PRODUCT.md` and `DESIGN.md` record the product and the existing design for them.
 - Security (report: `docs/reviews/2026-12-15-security-audit.md`): image paths are locked to the owner's folder (a creator could previously delete another creator's photos through the database API); fuller Content-Security-Policy; planner calls count toward the contact limit; Studio actions check their inputs; database messages no longer reach people; email addresses are hashed in rate-limit records.
@@ -10,7 +10,7 @@
 - Server key fix: the service role can now run the helper functions that profile and creator triggers call (hosted projects have no default grants, so its updates to profiles failed). Migration `20261215300000_service_role_function_grants.sql`, pgTAP `service_role_grants.test.sql`.
 - Database: new migration `20261215200000_media_paths_owned.sql` (needs a Run in Supabase after Milestone 4's). 99 RLS checks, 57 unit tests, 44 browser tests pass.
 
-## Milestone 4 — Customer discovery (15 Dec 2026, awaiting approval)
+## Milestone 4 — Customer discovery (15 Dec 2026, approved, merged)
 
 - Home: search, categories, recommended for you (from interests), near you (your city), popular creators, featured services, popular work.
 - Search `/search` and category pages `/category/{slug}`: words match name, category, specialty, city and service names (prefix match, accent-insensitive); filters for category, city, budget and specialty; sorting; page links; shareable URLs; falls back to any-word matches.
