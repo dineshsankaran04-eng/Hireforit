@@ -7,6 +7,7 @@
 - Reliability: failed database reads show the error screen instead of empty lists.
 - Design and accessibility: better text contrast on the purple hero and sign-in panel, darker form placeholders, correct heading order on results, fewer one-word last lines.
 - Lighthouse (mobile): accessibility 100 on all main pages; performance 85–96. Report: `docs/reviews/2026-12-15-quality-pass.md`.
+- Server key fix: the service role can now run the helper functions that profile and creator triggers call (hosted projects have no default grants, so its updates to profiles failed). Migration `20261215300000_service_role_function_grants.sql`, pgTAP `service_role_grants.test.sql`.
 - Database: new migration `20261215200000_media_paths_owned.sql` (needs a Run in Supabase after Milestone 4's). 99 RLS checks, 57 unit tests, 44 browser tests pass.
 
 ## Milestone 4 — Customer discovery (15 Dec 2026, awaiting approval)
