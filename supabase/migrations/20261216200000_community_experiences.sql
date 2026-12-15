@@ -15,7 +15,7 @@
 
 create table public.experiences (
   id uuid primary key default gen_random_uuid(),
-  author_id uuid not null references public.profiles (id) on delete cascade,
+  author_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
   creator_id uuid not null references public.creator_profiles (id) on delete cascade,
   service_id uuid references public.services (id) on delete set null,
   title text not null check (char_length(title) between 3 and 100),

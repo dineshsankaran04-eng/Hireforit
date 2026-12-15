@@ -58,7 +58,7 @@ One shared helper per check, so authorization logic is never copied inconsistent
 
 ## 6. Rate limiting
 
-Implemented in the app with a small Postgres-backed counter (free) for: login requests, contact reveals (30/hour), saves (120/hour), plans (60/hour), uploads (60/hour), Studio writes; experience posts and reports follow in Milestone 6. Cloudflare's free WAF rules can be added at launch for extra protection.
+Implemented in the app with a small Postgres-backed counter (free) for: login requests, contact reveals (30/hour), saves (120/hour), plans (60/hour), uploads (60/hour), Studio writes; experiences (5/day), experience edits (60/hour) and reports (20/day). Cloudflare's free WAF rules can be added at launch for extra protection.
 
 ## 7. Privacy
 

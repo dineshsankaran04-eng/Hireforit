@@ -33,13 +33,11 @@ erDiagram
   portfolio_items ||--o{ service_portfolio_items : ""
   profiles ||--o{ saved_creators : saves
   creator_profiles ||--o{ saved_creators : ""
-  profiles ||--o{ feedback_posts : writes
-  feedback_posts ||--o{ post_media : has
-  feedback_posts ||--o{ post_tags : tags
-  creator_profiles ||--o{ post_tags : "tagged in"
-  services ||--o{ feedback_posts : "about (optional)"
-  profiles ||--o{ post_likes : likes
-  feedback_posts ||--o{ post_likes : ""
+  profiles ||--o{ experiences : writes
+  experiences ||--o{ experience_photos : has
+  creator_profiles ||--o{ experiences : "about"
+  services ||--o{ experiences : "about (optional)"
+  profiles ||--o{ notifications : receives
   profiles ||--o{ reports : files
   profiles ||--o{ notifications : receives
   creator_profiles ||--o{ contact_events : receives
@@ -65,24 +63,22 @@ erDiagram
 | `saved_plans` | A customer's package plan (D4) | `id`, `user_id`, `package_id`, `option_ids uuid[]`, `event_date`, `city_id`, `notes`, `estimated_total_inr` (computed on the server), `shared_at` |
 | `service_portfolio_items` | Images linked to a service | PK (`service_id`, `portfolio_item_id`) |
 | `saved_creators` | Customer saves | PK (`user_id`, `creator_id`) |
-| `feedback_posts` | Customer experiences | `id`, `author_id`, `title`, `body`, `service_id` nullable, `rating` 1–5 nullable, `city_id`, `consent_at` not null, `status` (draft/pending_review/published/hidden/removed), `report_count` (auto-hide at 3, D7), `deleted_at` |
-| `post_media` | Images on an experience | `id`, `post_id`, `image_path`, `thumb_path`, `width`, `height`, `sort_order` |
-| `post_tags` | Creators tagged in a post | PK (`post_id`, `creator_id`) |
-| `post_likes` | "Helpful" likes | PK (`post_id`, `user_id`) |
-| `reports` | Content reports | `id`, `reporter_id`, `target_type` (post/media/portfolio_item/creator), `target_id`, `reason`, `details`, `status` (open/actioned/dismissed), `resolved_by`, `resolved_at`; unique (`reporter_id`, `target_type`, `target_id`) |
-| `notifications` | In-app inbox | `id`, `user_id`, `type`, `payload jsonb`, `read_at` |
+| `experiences` | Customer experiences (built in Milestone 6) | `id`, `author_id` (always the signed-in person), `creator_id` (the one tagged creator), `service_id` nullable (a published service of that creator), `title`, `body`, `rating` 1–5 nullable, `city_id`, `consent_at` not null, `status` (published/hidden/removed; published immediately, D7), `report_count`, `deleted_at` |
+| `experience_photos` | Photos on an experience (up to 6) | `id`, `experience_id`, `image_path`, `thumb_path` (inside `experiences/<experience id>/`), `width`, `height`, `sort_order` |
+| `reports` | Content reports | `id`, `reporter_id` (set null when the reporter deletes their account), `target_type` (experience/experience_photo/portfolio_item/creator), `target_id`, `reason` (spam/fake/offensive/privacy/other), `details`, `status` (open/actioned/dismissed), `resolved_by`, `resolved_at`; unique (`reporter_id`, `target_type`, `target_id`) |
+| `notifications` | In-app inbox | `id`, `user_id`, `type` (experience_tagged/experience_hidden), `payload jsonb` (experience id and title), `read_at` |
 | `contact_events` | Call / WhatsApp clicks | `id`, `creator_id`, `user_id`, `channel` (call/whatsapp/plan_share), `created_at` |
 | `analytics_events` | Profile and portfolio views (added, justified by Studio metrics) | `id`, `creator_id`, `event` (profile_view/portfolio_view), `viewer_hash`, `created_at` |
 | `admin_audit_logs` | Every admin action | `id`, `admin_id`, `action`, `target_type`, `target_id`, `before jsonb`, `after jsonb`, `created_at`; insert-only |
 
-Additions beyond the brief's 17 entities, with reasons: `cities` (consistent location search), `service_portfolio_items` (service ↔ image link required by Module 8), `analytics_events` (profile/portfolio views required by Module 11), `package_options` and `saved_plans` (package planner, decision D4). The Explore feed is a **database view** `explore_items` that unions published portfolio items and published post media, not a separate table.
+Additions beyond the brief's 17 entities, with reasons: `cities` (consistent location search), `service_portfolio_items` (service ↔ image link required by Module 8), `analytics_events` (profile/portfolio views required by Module 11), `package_options` and `saved_plans` (package planner, decision D4). The Explore feed reads a **database view** `explore_images` that unions public portfolio items and photos of public experiences (not granted to API roles; read only through the Explore functions). "Helpful" likes (`post_likes`) and multi-creator tags (`post_tags`) were left out of V1: each experience is about one creator.
 
 ## 4. Indexes
 
 - `creator_profiles(slug)` unique; `(status, city_id)`; GIN on `search_vector` (name, bio, specialties, category names) for full-text search; `starting_price_inr`.
 - `services(creator_id, status)`, GIN text search on name/description.
 - `portfolio_items(creator_id, sort_order)`, `(status, created_at desc, id)` for Explore cursors.
-- `post_media(post_id)`, `feedback_posts(status, created_at desc, id)`, `post_tags(creator_id)`.
+- `experience_photos(experience_id, sort_order)`, `experience_photos(created_at desc, id)`, `experiences(creator_id, created_at desc)` and `(author_id, created_at desc)`, `reports(status, created_at desc)`, `notifications(user_id, created_at desc)` plus a partial index on unread.
 - `notifications(user_id, read_at, created_at desc)`.
 - `contact_events(creator_id, created_at)`, `analytics_events(creator_id, event, created_at)`.
 - `reports(status, created_at)`.
@@ -99,11 +95,9 @@ Helper SQL functions (security definer, fixed `search_path`): `is_admin()`, `is_
 | `categories`, `cities` | Anyone (active) | Admin only |
 | `saved_creators`, `user_interests`, `saved_plans` | Owner only (creator sees a plan only when the customer shares it via WhatsApp, outside the app) | Owner only; `estimated_total_inr` set by server |
 | `package_options` | Anyone if parent published | Creator owner only |
-| `feedback_posts`, `post_media` | Anyone if `published`; author: all own; tagged creator: can read posts tagging them | Author insert/update/delete own; status changes to `hidden/removed` admin only; tagged creators cannot edit |
-| `post_tags` | Same as parent post | Author of the post only |
-| `post_likes` | Anyone (counts) | Owner insert/delete own |
-| `reports` | Reporter sees own; admin all | Any active user inserts; admin updates |
-| `notifications` | Owner only | Inserted by server/trigger only; owner can mark read |
+| `experiences`, `experience_photos` | Anyone if published and the creator is public; authors: their own in any state; admins: all | Author insert/update own (status and report count are not writable); photos: author insert/delete; deletes are soft for experiences |
+| `reports` | Content reports | `id`, `reporter_id` (set null when the reporter deletes their account), `target_type` (experience/experience_photo/portfolio_item/creator), `target_id`, `reason` (spam/fake/offensive/privacy/other), `details`, `status` (open/actioned/dismissed), `resolved_by`, `resolved_at`; unique (`reporter_id`, `target_type`, `target_id`) |
+| `notifications` | In-app inbox | `id`, `user_id`, `type` (experience_tagged/experience_hidden), `payload jsonb` (experience id and title), `read_at` |
 | `contact_events`, `analytics_events` | Creator sees aggregates for own profile via a view; admin all | Inserted by server action only |
 | `admin_audit_logs` | Admin only | Inserted by trigger/server only; no update or delete for anyone |
 
@@ -156,6 +150,15 @@ Suspended users (`profiles.status='suspended'`) fail `is_active_user()` and cann
 - Explore reads go through three security definer functions, executable by `anon`, `authenticated` and `service_role`: `explore_feed(category_slug, before_created, before_id, page_size)` (newest first, keyset cursor on `created_at, id`, page size capped at 48), `explore_item(item_id)` (image, creator, first category, city and the published services linked through `service_portfolio_items`) and `explore_related(item_id, max_items)` (up to 6 from the same creator, then other creators in shared categories).
 - They return only published images of published, non-deleted creators, and never phone numbers. Every row carries `kind` ('portfolio' for now) so experience images can join in Milestone 6. The feed uses the existing `portfolio_items_feed_idx`.
 - Tests: `supabase/tests/explore.test.sql`.
+
+## 8f. Implementation notes (Milestone 6)
+
+- `experiences_prepare` (runs as the caller) makes the signed-in person the author, requires a public creator that isn't the author's own profile and a published service of that creator, and starts every experience published with no reports.
+- `report_content(target_type, target_id, reason, details)` is the only way to write a report (security definer, signed-in and active only, public targets only, not your own content). One report per person per item. When 3 different people have open reports on an experience or its photos, it is hidden and the author is notified (D7).
+- Notifications are written only by the database: `experience_tagged` to the creator's owner on a new experience, `experience_hidden` to the author. People can only mark their own as read (`read_at` is the only updatable column).
+- Public pages read authors through `list_experiences`, `experience_detail` and `creator_experience_summary`, which show customers as first name plus last initial (`public_author_name`) and never expose `author_id` publicly; `experience_detail` also returns the author's own hidden experience to them with `is_mine`.
+- `explore_feed`, `explore_item` and `explore_related` now read `explore_images`; experience photos have `kind = 'experience'`, the experience id and the author's short name.
+- Tests: `supabase/tests/community_experiences.test.sql`.
 
 ## 9. Admin provisioning
 

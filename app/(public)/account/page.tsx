@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LayoutDashboard, Pencil, Sparkles } from "lucide-react";
+import { Bell, LayoutDashboard, Pencil, Sparkles } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
+import { formatPostedDate } from "@/features/experiences/format";
+import { listMyExperiences } from "@/features/experiences/queries";
 import { listCities } from "@/features/onboarding/queries";
 import { requireOnboardedAccount } from "@/lib/auth/guards";
 
@@ -14,7 +16,7 @@ export const metadata: Metadata = { title: "Your account", robots: { index: fals
 
 export default async function AccountPage() {
   const account = await requireOnboardedAccount("/account");
-  const cities = await listCities();
+  const [cities, experiences] = await Promise.all([listCities(), listMyExperiences(account.id)]);
   const city = cities.find((c) => c.id === account.cityId)?.name;
 
   return (
@@ -39,6 +41,43 @@ export default async function AccountPage() {
               <dt className="text-ink-500">City</dt>
               <dd className="font-semibold">{city ?? "Not set"}</dd>
             </dl>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardBody className="gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg">Your experiences</h2>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/notifications">
+                  <Bell /> Notifications
+                </Link>
+              </Button>
+            </div>
+            {experiences.length ? (
+              <ul className="flex flex-col divide-y divide-line">
+                {experiences.map((e) => (
+                  <li key={e.id}>
+                    <Link
+                      href={`/experiences/${e.id}`}
+                      className="flex items-center justify-between gap-3 py-3 hover:text-brand-600"
+                    >
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate font-semibold">{e.title}</span>
+                        <span className="text-sm text-ink-500">
+                          About {e.creator?.display_name} · {formatPostedDate(e.created_at)}
+                        </span>
+                      </span>
+                      {e.status !== "published" ? <Badge tone="warning">Hidden</Badge> : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-ink-500">
+                Worked with a creator? Open their page and tap “Share your experience”.
+              </p>
+            )}
           </CardBody>
         </Card>
 

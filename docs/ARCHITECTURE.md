@@ -109,7 +109,9 @@ Built in Milestone 2.
 /onboarding/creator       Creator onboarding wizard
 /saved                    Saved creators
 /experiences/new          Share an experience
-/experiences/[id]         Experience detail
+/experiences/[id]         Experience detail (author: add photos, edit, delete)
+/experiences/[id]/edit    Edit your experience
+/notifications            In-app notifications
 /account                  Account, my experiences, sign out, delete account
 /studio                   Overview
 /studio/profile | portfolio | services | experiences | notifications | analytics | settings

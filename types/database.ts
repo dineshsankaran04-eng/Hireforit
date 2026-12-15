@@ -314,7 +314,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          author_id: string;
+          author_id?: string;
           body: string;
           city_id?: string | null;
           consent_at: string;

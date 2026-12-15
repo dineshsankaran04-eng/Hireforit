@@ -69,10 +69,13 @@ users = [(uid("user", f"customer{i}"), f"customer{i}@demo.test", CUSTOMERS[i - 1
 users.append((uid("user", "admin"), "admin@demo.test", "Demo Admin"))
 for i, c in enumerate(CREATORS, 1):
     users.append((uid("user", f"creator{i}"), f"creator{i}@demo.test", c[0]))
-sql.append("insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at) values")
+# Empty (not NULL) token columns: the auth server can't read NULLs there, and demo
+# accounts must be able to sign in locally with an email code.
+sql.append("insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, "
+           "confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at) values")
 sql.append(",\n".join(
     f"  ('00000000-0000-0000-0000-000000000000', {q(i)}, 'authenticated', 'authenticated', {q(e)}, now(), "
-    f"'{{\"provider\":\"email\",\"providers\":[\"email\"]}}', {q(json.dumps({'full_name': n}))}, now(), now())"
+    f"'{{\"provider\":\"email\",\"providers\":[\"email\"]}}', {q(json.dumps({'full_name': n}))}, '', '', '', '', now(), now())"
     for i, e, n in users) + ";")
 sql.append("insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at) values")
 sql.append(",\n".join(
@@ -129,15 +132,20 @@ EXPERIENCES = [
     ("Lovely party look", "Booked for a cousin's engagement. The look was lovely, though we started a little late.", 4),
     ("Beautiful, dark stain", "The bridal mehndi was detailed and the stain came out dark. Everyone at the wedding asked who did it.", 5),
     ("Fine lines, great story", "Fine-line work with little story elements from our first meeting. A bit pricey but worth it.", 4),
+    ("Great value for a half-day shoot", "We booked the half day for our engagement. Clear communication and a good mix of posed and candid shots.", 4),
+    ("Gentle with newborn photos", "Very careful and gentle with our two-week-old. The studio was warm and nothing felt rushed.", 5),
+    ("Natural look, as I asked", "I wanted something light and natural for my sister's wedding, and that is exactly what I got.", 5),
+    ("Good, but book early", "Lovely editorial look for a photoshoot. They were fully booked for weeks, so plan ahead.", 3),
+    ("Kids loved the simple designs", "Simple designs for the children at our family function. Quick and friendly, and the kids loved it.", 4),
+    ("Worth every rupee", "Detailed bridal mehndi that lasted beautifully for the whole week of functions.", 5),
 ]
-for n, (title, body, rating) in enumerate(EXPERIENCES * 2):
+for n, (title, body, rating) in enumerate(EXPERIENCES):
     creator_index = n % 6 + 1
     cid = uid("creator", str(creator_index))
     author = uid("user", f"customer{n % 3 + 1}")
     eid = uid("experience", str(n))
-    title_n = title if n < 6 else f"{title} (again)"
     sql.append(f"insert into public.experiences (id, author_id, creator_id, service_id, title, body, rating, city_id, consent_at) values "
-               f"({q(eid)}, {q(author)}, {q(cid)}, {q(uid('service', cid))}, {q(title_n)}, {q(body)}, {rating}, "
+               f"({q(eid)}, {q(author)}, {q(cid)}, {q(uid('service', cid))}, {q(title)}, {q(body)}, {rating}, "
                f"(select id from public.cities where slug = 'chennai'), now());")
     for k in range(2):
         w, h = random.choice([(1600, 1200), (1200, 1600), (1500, 1500)])

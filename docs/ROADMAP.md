@@ -1,6 +1,6 @@
 # HireForIt Development Roadmap, Risks and Costs
 
-Status: Milestone 5 approved. Each milestone ends with a demo, a test report and a stop for founder approval. Nothing is pushed to GitHub without approval.
+Status: Milestone 6 built, awaiting approval. Each milestone ends with a demo, a test report and a stop for founder approval. Nothing is pushed to GitHub without approval.
 
 ## 1. Milestones
 
@@ -67,3 +67,4 @@ Prices checked 5 Dec 2026 from official pages; verify again before any upgrade.
 - [x] Milestone 3 approved (15 Dec 2026)
 - [x] Milestone 4 approved and merged (15 Dec 2026)
 - [x] Milestone 5 approved and merged (15 Dec 2026)
+- [x] Milestone 6 built, awaiting approval
