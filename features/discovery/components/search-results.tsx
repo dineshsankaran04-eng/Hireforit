@@ -157,6 +157,7 @@ export function SearchResults({
         {result.relaxed ? ". No creator matched every word, so these match some of them." : ""}
       </p>
 
+      <h2 className="sr-only">Results</h2>
       {result.items.length ? (
         <CreatorGrid creators={result.items} label="Search results" />
       ) : (

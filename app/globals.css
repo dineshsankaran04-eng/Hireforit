@@ -23,6 +23,7 @@
   --color-ink-900: #000000;
   --color-ink-800: #1d1b20;
   --color-ink-500: #575757;
+  --color-ink-400: #737371; /* placeholders: 4.7:1 on white */
   --color-ink-300: #a3a3a1;
   --color-line: #e8e8e6;
   --color-surface-muted: #f5f5f3;
@@ -53,6 +54,7 @@
   --color-ink-900: var(--color-ink-900);
   --color-ink-800: var(--color-ink-800);
   --color-ink-500: var(--color-ink-500);
+  --color-ink-400: var(--color-ink-400);
   --color-ink-300: var(--color-ink-300);
   --color-line: var(--color-line);
   --color-surface-muted: var(--color-surface-muted);
@@ -100,5 +102,9 @@
   h3,
   h4 {
     @apply font-bold tracking-tight text-ink-900;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 }

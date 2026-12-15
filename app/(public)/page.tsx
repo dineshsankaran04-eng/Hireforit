@@ -72,12 +72,12 @@ export default async function HomePage() {
         <Container className="flex flex-col gap-6 py-10 lg:py-20">
           <h1 className="max-w-2xl text-3xl leading-tight text-white lg:text-4xl">
             Find trusted creators near you
-            <span className="mt-1 block text-lg font-semibold lg:text-xl">
-              <span className="opacity-80">— just </span>
+            <span className="mt-1 block text-xl font-bold lg:text-2xl">
+              <span>— just </span>
               <span className="text-accent-400">Hireforit.</span>
             </span>
           </h1>
-          <p className="max-w-xl text-white/85">
+          <p className="max-w-xl text-white">
             See real work and starting prices from photographers, makeup artists, mehndi artists and more,
             then contact them directly.
           </p>

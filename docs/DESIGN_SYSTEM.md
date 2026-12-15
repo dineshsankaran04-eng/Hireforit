@@ -31,7 +31,7 @@ See `app/globals.css` for values. Summary:
 |---|---|
 | Brand | brand-500 `#8731FF` (sampled), 600/700 darker proposals, 200 `#D0BCFF`, 50 `#F7F2FA` |
 | Accent | accent-400 `#FFEE00` (CTA yellow), accent-500 `#FFB800` (amber selection/stars) |
-| Neutrals | ink-900 `#000`, ink-800 `#1D1B20`, ink-500 `#575757`, line `#E8E8E6`, surface-muted `#F5F5F3`, surface `#FFF` |
+| Neutrals | ink-900 `#000`, ink-800 `#1D1B20`, ink-500 `#575757`, ink-400 `#737371` (placeholders, AA on white), ink-300 `#A3A3A1` (icons only, not text), line `#E8E8E6`, surface-muted `#F5F5F3`, surface `#FFF` |
 | Feedback | success, warning, danger (proposals, used sparingly) |
 | Type scale | 12 / 14 / 16 / 18 / 22 / 28 / 36 / 48 px |
 | Spacing | 4px base: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 |

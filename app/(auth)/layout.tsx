@@ -9,12 +9,12 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <Logo onDark />
         <div className="flex flex-col gap-2">
           <p className="text-3xl leading-tight font-bold lg:text-4xl">Find trusted creators near you</p>
-          <p className="text-lg font-semibold">
-            <span className="opacity-80">— just </span>
+          <p className="text-xl font-bold">
+            <span>— just </span>
             <span className="text-accent-400">Hireforit.</span>
           </p>
         </div>
-        <p className="hidden text-sm text-white/80 lg:block">
+        <p className="hidden text-sm text-white lg:block">
           See real work and starting prices, then contact creators directly. No payments or bookings through
           us.
         </p>
