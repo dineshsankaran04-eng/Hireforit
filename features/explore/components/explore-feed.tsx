@@ -58,7 +58,7 @@ export function ExploreFeed({ initialItems, initialCursor, category }: ExploreFe
 
   return (
     <div className="flex flex-col gap-6">
-      <ExploreGrid items={items} label="Explore" />
+      <ExploreGrid items={items} label="Explore" eager={4} />
       <div ref={sentinel} className="flex min-h-12 items-center justify-center" aria-live="polite">
         {pending ? (
           <span className="inline-flex items-center gap-2 text-sm text-ink-500">
