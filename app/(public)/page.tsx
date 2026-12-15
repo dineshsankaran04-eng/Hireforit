@@ -189,7 +189,7 @@ export default async function HomePage() {
             <ul className="columns-2 gap-3 md:columns-3 xl:columns-4 [&>li]:mb-3" aria-label="Popular work">
               {work.map((w) => (
                 <li key={w.id} className="break-inside-avoid">
-                  <Link href={`/creator/${w.creator_slug}`} className="flex flex-col gap-1">
+                  <Link href={`/explore/${w.id}`} className="flex flex-col gap-1">
                     <ImageFrame
                       src={mediaUrl(w.thumb_path)!}
                       alt={w.caption ?? `Work by ${w.creator_name}`}

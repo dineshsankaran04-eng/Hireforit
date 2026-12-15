@@ -4,7 +4,7 @@ Guidance for AI coding agents and developers. Also read `AGENTS.md` (Next.js 16 
 
 ## Current milestone
 
-Milestones 3 (creator ecosystem) and 4 (customer discovery) approved and merged to `main` (15 Dec 2026), with the skills setup and quality pass. Milestone 5 (Explore) in progress on `feature/explore`. Milestones 2–4 are live on the hosted Supabase project `hireforit-dev` (Mumbai).
+Milestones 3 (creator ecosystem) and 4 (customer discovery) approved and merged to `main` (15 Dec 2026), with the skills setup and quality pass. Milestone 5 (Explore) built on `feature/explore`, awaiting founder approval; do not start Milestone 6 until the founder says so. Milestones 2–4 are live on the hosted Supabase project `hireforit-dev` (Mumbai).
 
 ## Read first
 
@@ -52,6 +52,6 @@ At the end of every milestone, before asking for approval, on that milestone's c
 
 - OpenNext Cloudflare build isn't fully supported on Windows; use CI or WSL.
 - Build prints a "middleware is deprecated" notice; intentional (see ARCHITECTURE.md section 9).
-- Explore is a placeholder until Milestone 5. Studio Experiences, Notifications, Analytics, Settings and all Admin sections are placeholders until Milestones 6–7; access checks are live.
+- Explore shows portfolio images only; experience images join in Milestone 6. Studio Experiences, Notifications, Analytics, Settings and all Admin sections are placeholders until Milestones 6–7; access checks are live.
 - Images: `.media/` folder locally (`npm run db:seed-media` for demo images); R2 binding `MEDIA` in production (docs/ARCHITECTURE.md section 6).
 - Browser tests for sign-in need local Supabase (`npm run db:start`, Docker).
