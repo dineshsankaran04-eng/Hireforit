@@ -1,6 +1,6 @@
 # Changelog
 
-## Milestone 7 — Studio and Admin (16 Dec 2026, waiting for approval)
+## Milestone 7 — Studio and Admin (16 Dec 2026, approved, merged)
 
 - Studio Analytics (`/studio/analytics`): profile views, portfolio views, call and WhatsApp taps and plans shared for the last 7, 30 or 90 days; a daily views chart with a table view; all-time saves, experiences and average rating. Each person counts once a day and the creator's own visits don't count. The Studio overview shows 30-day views and contact taps.
 - Studio Settings: profile address and "Delete creator profile". Account page: "Delete your account". Both are permanent and ask you to type DELETE; images are deleted too.
