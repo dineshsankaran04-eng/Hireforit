@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Clock, MapPin } from "lucide-react";
+import { Clock, MapPin, MessageSquarePlus, Star } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,9 @@ import { Price } from "@/components/ui/price";
 import { ContactButtons } from "@/features/creators/components/contact-buttons";
 import { SaveCreatorButton } from "@/features/creators/components/save-creator-button";
 import { getCreatorPage, isCreatorSaved } from "@/features/creators/queries";
+import { ExperienceCard } from "@/features/experiences/components/experience-card";
+import { ReportButton } from "@/features/experiences/components/report-button";
+import { getExperienceSummary, listExperiences } from "@/features/experiences/queries";
 import { getCurrentAccount } from "@/lib/auth/session";
 import { absoluteUrl } from "@/lib/config/site-url";
 import { formatDuration } from "@/lib/format/duration";
@@ -47,7 +50,12 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
   if (!creator) notFound();
   const account = await getCurrentAccount();
   const isOwner = account?.id === creator.owner_id;
-  const saved = account && !isOwner ? await isCreatorSaved(account.id, creator.id) : false;
+  const [saved, experiences, summary] = await Promise.all([
+    account && !isOwner ? isCreatorSaved(account.id, creator.id) : false,
+    listExperiences({ creatorId: creator.id, limit: 6 }),
+    getExperienceSummary(creator.id),
+  ]);
+  const isPublic = creator.status === "published";
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -116,6 +124,19 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
             ))}
           </div>
           {creator.starting_price_inr !== null ? <Price amount={creator.starting_price_inr} /> : null}
+          {summary.count ? (
+            <a
+              href="#experiences"
+              className="inline-flex items-center gap-1.5 self-start text-sm hover:underline"
+            >
+              <Star className="size-4 fill-accent-500 text-accent-500" aria-hidden />
+              {summary.average != null ? <strong>{summary.average.toFixed(1)}</strong> : null}
+              <span className="text-ink-500">
+                {summary.average != null ? "· " : ""}
+                {summary.count} {summary.count === 1 ? "experience" : "experiences"}
+              </span>
+            </a>
+          ) : null}
           {creator.bio ? <p className="max-w-2xl whitespace-pre-line text-ink-800">{creator.bio}</p> : null}
           {creator.specialties.length ? (
             <ul className="flex flex-wrap gap-2" aria-label="Specialties">
@@ -140,9 +161,10 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
               <SaveCreatorButton creatorId={creator.id} initialSaved={saved} />
             </div>
           ) : null}
-          <p className="text-xs text-ink-500">
-            No payment is collected on HireForIt. Contacting a creator does not confirm a booking.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-3 text-xs text-ink-500">
+            <p>No payment is collected on HireForIt. Contacting a creator does not confirm a booking.</p>
+            {!isOwner && isPublic ? <ReportButton targetType="creator" targetId={creator.id} /> : null}
+          </div>
         </div>
       </header>
 
@@ -267,6 +289,46 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
           <p className="text-ink-500">No services listed yet.</p>
         )}
       </section>
+
+      {isPublic ? (
+        <section
+          id="experiences"
+          aria-labelledby="experiences-heading"
+          className="flex scroll-mt-24 flex-col gap-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="experiences-heading" className="text-2xl">
+              Experiences
+            </h2>
+            {!isOwner ? (
+              <Button asChild variant="secondary">
+                <Link href={`/experiences/new?creator=${creator.slug}`}>
+                  <MessageSquarePlus aria-hidden /> Share your experience
+                </Link>
+              </Button>
+            ) : null}
+          </div>
+          {experiences.length ? (
+            <>
+              <p className="text-sm text-ink-500">Shared by customers. HireForIt doesn&apos;t check them.</p>
+              <ul className="grid gap-3 md:grid-cols-2">
+                {experiences.map((e) => (
+                  <li key={e.id}>
+                    <ExperienceCard experience={e} showCreator={false} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="text-ink-500">
+              No experiences yet.{" "}
+              {isOwner
+                ? "Customers can share one from this page."
+                : "Worked with them? Be the first to share."}
+            </p>
+          )}
+        </section>
+      ) : null}
     </Container>
   );
 }

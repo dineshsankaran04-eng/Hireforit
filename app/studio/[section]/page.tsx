@@ -4,8 +4,6 @@ import { studioNav } from "@/components/navigation/nav-items";
 
 /** Which milestone builds each Studio section (docs/ROADMAP.md). */
 const plannedMilestone: Record<string, number> = {
-  experiences: 6,
-  notifications: 6,
   analytics: 7,
   settings: 7,
 };

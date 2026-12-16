@@ -253,6 +253,165 @@ export type Database = {
           },
         ];
       };
+      experience_photos: {
+        Row: {
+          created_at: string;
+          experience_id: string;
+          height: number;
+          id: string;
+          image_path: string;
+          sort_order: number;
+          thumb_path: string;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          experience_id: string;
+          height: number;
+          id?: string;
+          image_path: string;
+          sort_order?: number;
+          thumb_path: string;
+          width: number;
+        };
+        Update: {
+          created_at?: string;
+          experience_id?: string;
+          height?: number;
+          id?: string;
+          image_path?: string;
+          sort_order?: number;
+          thumb_path?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "experience_photos_experience_id_fkey";
+            columns: ["experience_id"];
+            isOneToOne: false;
+            referencedRelation: "experiences";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      experiences: {
+        Row: {
+          author_id: string;
+          body: string;
+          city_id: string | null;
+          consent_at: string;
+          created_at: string;
+          creator_id: string;
+          deleted_at: string | null;
+          id: string;
+          rating: number | null;
+          report_count: number;
+          service_id: string | null;
+          status: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string;
+          body: string;
+          city_id?: string | null;
+          consent_at: string;
+          created_at?: string;
+          creator_id: string;
+          deleted_at?: string | null;
+          id?: string;
+          rating?: number | null;
+          report_count?: number;
+          service_id?: string | null;
+          status?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          city_id?: string | null;
+          consent_at?: string;
+          created_at?: string;
+          creator_id?: string;
+          deleted_at?: string | null;
+          id?: string;
+          rating?: number | null;
+          report_count?: number;
+          service_id?: string | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "experiences_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "experiences_city_id_fkey";
+            columns: ["city_id"];
+            isOneToOne: false;
+            referencedRelation: "cities";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "experiences_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creator_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "experiences_service_id_fkey";
+            columns: ["service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          created_at: string;
+          id: string;
+          payload: NonNullable<Json>;
+          read_at: string | null;
+          type: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          payload?: NonNullable<Json>;
+          read_at?: string | null;
+          type: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          payload?: NonNullable<Json>;
+          read_at?: string | null;
+          type?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       package_options: {
         Row: {
           created_at: string;
@@ -454,6 +613,61 @@ export type Database = {
           window_start?: string;
         };
         Relationships: [];
+      };
+      reports: {
+        Row: {
+          created_at: string;
+          details: string | null;
+          id: string;
+          reason: string;
+          reporter_id: string | null;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          status: string;
+          target_id: string;
+          target_type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          reason: string;
+          reporter_id?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          status?: string;
+          target_id: string;
+          target_type: string;
+        };
+        Update: {
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          reason?: string;
+          reporter_id?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          status?: string;
+          target_id?: string;
+          target_type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reports_reporter_id_fkey";
+            columns: ["reporter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_resolved_by_fkey";
+            columns: ["resolved_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       reserved_slugs: {
         Row: {
@@ -714,12 +928,62 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      explore_images: {
+        Row: {
+          author_name: string | null;
+          caption: string | null;
+          created_at: string | null;
+          creator_id: string | null;
+          experience_id: string | null;
+          height: number | null;
+          id: string | null;
+          image_path: string | null;
+          kind: string | null;
+          sort_order: number | null;
+          thumb_path: string | null;
+          width: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
     };
     Functions: {
+      creator_experience_summary: {
+        Args: { target: string };
+        Returns: {
+          average_rating: number;
+          experience_count: number;
+          rating_count: number;
+        }[];
+      };
       creator_is_public: { Args: { target: string }; Returns: boolean };
       creator_publish_gaps: { Args: { target: string }; Returns: string[] };
       creator_search_document: { Args: { target: string }; Returns: unknown };
+      experience_detail: {
+        Args: { target: string };
+        Returns: {
+          author_name: string;
+          body: string;
+          city_id: string;
+          city_name: string;
+          created_at: string;
+          creator_avatar_path: string;
+          creator_id: string;
+          creator_name: string;
+          creator_slug: string;
+          id: string;
+          is_mine: boolean;
+          photos: Json;
+          rating: number;
+          service_id: string;
+          service_name: string;
+          service_slug: string;
+          status: string;
+          title: string;
+          updated_at: string;
+        }[];
+      };
+      experience_is_public: { Args: { target: string }; Returns: boolean };
       explore_feed: {
         Args: { before_created?: string; before_id?: string; category_slug?: string; page_size?: number };
         Returns: {
@@ -737,6 +1001,7 @@ export type Database = {
       explore_item: {
         Args: { item_id: string };
         Returns: {
+          author_name: string;
           caption: string;
           category_name: string;
           category_slug: string;
@@ -745,6 +1010,7 @@ export type Database = {
           creator_avatar_path: string;
           creator_name: string;
           creator_slug: string;
+          experience_id: string;
           height: number;
           id: string;
           image_path: string;
@@ -784,6 +1050,23 @@ export type Database = {
       };
       is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      list_experiences: {
+        Args: { about_creator?: string; page_offset?: number; page_size?: number };
+        Returns: {
+          author_name: string;
+          body: string;
+          city_name: string;
+          cover_thumb_path: string;
+          created_at: string;
+          creator_name: string;
+          creator_slug: string;
+          id: string;
+          photo_count: number;
+          rating: number;
+          service_name: string;
+          title: string;
+        }[];
+      };
       my_creator_contact: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -792,6 +1075,7 @@ export type Database = {
         }[];
       };
       owns_creator: { Args: { target: string }; Returns: boolean };
+      owns_experience: { Args: { target: string }; Returns: boolean };
       owns_service: { Args: { target: string }; Returns: boolean };
       package_service: { Args: { target: string }; Returns: string };
       popular_specialties: {
@@ -813,8 +1097,13 @@ export type Database = {
           width: number;
         }[];
       };
+      public_author_name: { Args: { full_name: string }; Returns: string };
       rate_limit_hit: {
         Args: { bucket: string; max_hits: number; window_seconds: number };
+        Returns: boolean;
+      };
+      report_content: {
+        Args: { details?: string; reason: string; target_id: string; target_type: string };
         Returns: boolean;
       };
       reveal_creator_contact: { Args: { channel: string; target: string }; Returns: string };

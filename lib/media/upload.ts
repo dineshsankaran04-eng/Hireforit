@@ -26,7 +26,8 @@ function fits(info: ImageInfo, longEdge: number): boolean {
 export async function storeImagePair(
   formData: FormData,
   kind: MediaKind,
-  creatorId: string,
+  /** Folder owner: the creator id, or the experience id for experience photos. */
+  ownerId: string,
 ): Promise<({ ok: true } & StoredImage) | UploadError> {
   const display = await readFile(formData.get("display"), MAX_DISPLAY_BYTES);
   const thumb = await readFile(formData.get("thumb"), MAX_THUMB_BYTES);
@@ -40,7 +41,7 @@ export async function storeImagePair(
     return { ok: false, error: "Please upload a JPEG, PNG, WebP or HEIC photo." };
   }
 
-  const base = newMediaBase(kind, creatorId);
+  const base = newMediaBase(kind, ownerId);
   const displayKey = mediaKey(base, "d", displayInfo.format);
   const thumbKey = mediaKey(base, "t", thumbInfo.format);
   const store = getMediaStore();
@@ -50,13 +51,13 @@ export async function storeImagePair(
 }
 
 /**
- * Removes stored files that belong to `creatorId`. Keys outside that creator's own
- * folder (or not media keys at all) are skipped, so a tampered database row can
+ * Removes stored files that belong to `ownerId` (a creator, or an experience). Keys
+ * outside that owner's own folder (or not media keys at all) are skipped, so a tampered database row can
  * never make the server delete someone else's image (security audit H1).
  * Failures are logged, never shown: the database row is the source of truth.
  */
-export async function deleteImages(creatorId: string, keys: (string | null | undefined)[]): Promise<void> {
-  const list = keys.filter((k): k is string => Boolean(k) && isOwnedMediaKey(k!, creatorId));
+export async function deleteImages(ownerId: string, keys: (string | null | undefined)[]): Promise<void> {
+  const list = keys.filter((k): k is string => Boolean(k) && isOwnedMediaKey(k!, ownerId));
   if (!list.length) return;
   try {
     await getMediaStore().delete(list);

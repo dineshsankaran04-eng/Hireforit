@@ -4,7 +4,7 @@ Guidance for AI coding agents and developers. Also read `AGENTS.md` (Next.js 16 
 
 ## Current milestone
 
-Milestones 3 (creator ecosystem) and 4 (customer discovery) approved and merged to `main` (15 Dec 2026), with the skills setup and quality pass. Milestone 5 (Explore) approved and merged (15 Dec 2026). Next: Milestone 6; do not start it until the founder says so. Milestones 2–5 are live on the hosted Supabase project `hireforit-dev` (Mumbai).
+Milestones 3 (creator ecosystem) and 4 (customer discovery) approved and merged to `main` (15 Dec 2026), with the skills setup and quality pass. Milestone 5 (Explore) approved and merged (15 Dec 2026). Milestone 6 (community experiences) built on `feature/community-experiences`, awaiting founder approval; do not start Milestone 7 until the founder says so. Milestones 2–5 are live on the hosted Supabase project `hireforit-dev` (Mumbai).
 
 ## Read first
 
@@ -21,7 +21,7 @@ Milestones 3 (creator ecosystem) and 4 (customer discovery) approved and merged 
 - Every table has RLS, with pgTAP tests in `supabase/tests`. Every write is a server action: Zod → `getActiveAccount()`/guards in `lib/auth` → permission check → write.
 - Phone numbers: never select `contact_phone`/`whatsapp_phone` from pages; use `has_contact_phone`/`has_whatsapp`, and the `reveal_creator_contact`/`share_plan`/`my_creator_contact` functions. New `creator_profiles` columns pages need go into its column select grant.
 - Import Zod as `import { z } from "@/lib/config/zod"` (jitless mode for the CSP).
-- Image paths stored in the database must be inside the owner's folder (`<kind>/<creator id>/…`); delete files only with `deleteImages(creatorId, keys)`.
+- Image paths stored in the database must be inside the owner's folder (`<kind>/<creator id>/…`, or `experiences/<experience id>/…`); delete files only with `deleteImages(ownerId, keys)`.
 - Every new table states its grants to `anon`, `authenticated` and `service_role` in its migration (hosted projects have no default grants).
 - After a migration, regenerate types: `npm run db:types`.
 - Service-role client only via `lib/supabase/admin.ts`, server-side.
@@ -52,6 +52,6 @@ At the end of every milestone, before asking for approval, on that milestone's c
 
 - OpenNext Cloudflare build isn't fully supported on Windows; use CI or WSL.
 - Build prints a "middleware is deprecated" notice; intentional (see ARCHITECTURE.md section 9).
-- Explore shows portfolio images only; experience images join in Milestone 6. Studio Experiences, Notifications, Analytics, Settings and all Admin sections are placeholders until Milestones 6–7; access checks are live.
+- Studio Analytics and Settings and all Admin sections (including the reports queue) are placeholders until Milestone 7; access checks are live. Hidden experiences wait for the Milestone 7 admin review.
 - Images: `.media/` folder locally (`npm run db:seed-media` for demo images); R2 binding `MEDIA` in production (docs/ARCHITECTURE.md section 6).
 - Browser tests for sign-in need local Supabase (`npm run db:start`, Docker).

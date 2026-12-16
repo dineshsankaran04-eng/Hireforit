@@ -11,7 +11,13 @@ export async function generateMetadata({ params }: PageProps<"/explore/[itemId]"
   const item = await getExploreItem(itemId);
   if (!item) return { title: "Image not found" };
   const title = item.caption ? `${item.caption} · ${item.creator_name}` : `Work by ${item.creator_name}`;
-  const description = [`Portfolio image by ${item.creator_name}`, item.category_name, item.city_name]
+  const description = [
+    item.kind === "experience"
+      ? `Customer photo of work by ${item.creator_name}`
+      : `Portfolio image by ${item.creator_name}`,
+    item.category_name,
+    item.city_name,
+  ]
     .filter(Boolean)
     .join(" · ");
   const image = mediaUrl(item.image_path)!;

@@ -41,7 +41,10 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
 
   return (
     <Container className="pb-12">
-      <PageHeader title="Explore" description="Real work from creators. Tap an image to see who made it." />
+      <PageHeader
+        title="Explore"
+        description="Real work from creators and photos from their customers. Tap an image to see who made it."
+      />
 
       <nav aria-label="Categories" className="-mx-4 mb-6 overflow-x-auto px-4">
         <ul className="flex gap-2 pb-1">
@@ -89,7 +92,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
           description={
             category
               ? "No creators in this category have shared work yet. Try another category."
-              : "Work from creators will appear here as they publish their profiles."
+              : "Work from creators and their customers will appear here as it is shared."
           }
           action={
             category ? (

@@ -1,5 +1,15 @@
 # Changelog
 
+## Milestone 6 — Community experiences (15 Dec 2026, awaiting approval)
+
+- Customers share an experience about a creator from the creator's page ("Share your experience"): title, story, optional rating, service and city, and a consent box. It publishes right away with their first name and last initial, never labelled "verified". Authors add up to 6 photos, edit and delete it from its page (`/experiences/[id]`); "Your experiences" is on the account page.
+- Creator pages show experiences and "4.8 · 12 experiences"; Studio has real Experiences and Notifications sections.
+- Explore now mixes in customer photos, labelled "Customer experience", with a link to the experience.
+- Reports: a Report button on experiences, their photos, portfolio images and creator profiles (sign-in required, one report per person per item, 20 a day). An experience reported by 3 different people is hidden until an admin reviews it (Milestone 7) and its author is told.
+- Notifications: in-app only, at `/notifications` and in Studio. Creators hear when they are tagged; authors hear when an experience is hidden.
+- Database: migration `20261216200000_community_experiences.sql` (`experiences`, `experience_photos`, `reports`, `notifications`, `report_content`, `explore_images`). Demo data adds 12 experiences with photos, and demo accounts can sign in locally again (their token columns were NULL).
+- Tests: 37 new pgTAP checks, 6 unit tests, 2 browser journeys on phone and desktop.
+
 ## Milestone 5 — Explore (15 Dec 2026, approved, merged)
 
 - `/explore`: Pinterest-style masonry of published portfolio images, newest first, with category filters. Columns are balanced from stored image sizes (2 on phones, 3 on tablets, 4 on desktop), so nothing jumps while more load.
