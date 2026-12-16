@@ -1,6 +1,6 @@
 # Changelog
 
-## Milestone 6 — Community experiences (15 Dec 2026, awaiting approval)
+## Milestone 6 — Community experiences (15 Dec 2026, approved 16 Dec, merged)
 
 - Customers share an experience about a creator from the creator's page ("Share your experience"): title, story, optional rating, service and city, and a consent box. It publishes right away with their first name and last initial, never labelled "verified". Authors add up to 6 photos, edit and delete it from its page (`/experiences/[id]`); "Your experiences" is on the account page.
 - Creator pages show experiences and "4.8 · 12 experiences"; Studio has real Experiences and Notifications sections.
