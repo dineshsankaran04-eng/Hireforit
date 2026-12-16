@@ -1,0 +1,54 @@
+name: Nightly database backup
+
+# Encrypted nightly backup of the hosted database, then a restore into a fresh
+# database to prove it works (docs/DEPLOYMENT.md, "Backups"). Backups are kept as
+# workflow artifacts for 30 days. The repository is public, so they are encrypted:
+# without BACKUP_PASSPHRASE an artifact is unreadable.
+# Secrets (repository settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL     the Session pooler connection string, with the database password
+#   BACKUP_PASSPHRASE   a long random passphrase; keep a copy somewhere safe
+# The daily connection also keeps the free Supabase project from pausing.
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:00 India time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Back up and test the restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check the secrets are set
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Add the SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets (docs/DEPLOYMENT.md, Backups)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Install psql
+        run: sudo apt-get update -q && sudo apt-get install -yq postgresql-client
+      - name: Back up
+        run: bash scripts/backup/backup.sh backup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: database-backup-${{ github.run_id }}
+          path: backup/*.gpg
+          retention-days: 30
+          if-no-files-found: error
+      - name: Restore into a fresh database and compare row counts
+        run: bash scripts/backup/restore-check.sh backup/*.gpg

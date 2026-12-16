@@ -1,6 +1,7 @@
 import * as React from "react";
 import { BottomNav } from "@/components/navigation/bottom-nav";
 import { SiteHeader } from "@/components/navigation/site-header";
+import { DoneNotice } from "@/components/shared/done-notice";
 import { SiteFooter } from "./site-footer";
 
 /** Customer-facing frame: header, content, footer, and the mobile bottom bar. */
@@ -15,6 +16,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         <SiteFooter />
       </div>
       <BottomNav />
+      <React.Suspense fallback={null}>
+        <DoneNotice />
+      </React.Suspense>
     </>
   );
 }

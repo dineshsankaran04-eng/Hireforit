@@ -157,7 +157,8 @@ test.describe("studio and admin", () => {
     await expect(page.getByText("Type DELETE to confirm.")).toBeVisible();
     await page.getByLabel("Type DELETE to confirm").fill("DELETE");
     await page.getByRole("button", { name: "Delete my account" }).click();
-    await expect(page).toHaveURL(/\/\?account-deleted=1$/);
+    await expect(page.getByText("Your account and everything in it has been deleted.")).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
     expect(sql(`select count(*) from auth.users where email = '${email}'`).trim()).toBe("0");
   });
 });
