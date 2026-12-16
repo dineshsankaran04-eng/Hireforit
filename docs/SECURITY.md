@@ -41,7 +41,7 @@ One shared helper per check, so authorization logic is never copied inconsistent
 | Self-promotion to admin | `is_admin` not writable by users; only manual SQL; audit log |
 | Fake creator impersonation | Unique slugs, reporting, admin suspension, reserved slugs list (admin, studio, brand names) |
 | Spam experiences / reviews | Login required, per-user rate limits (e.g. 5 posts/day), consent required, report button, auto-hide after N reports |
-| Unauthorised image upload or deletion in R2 | Only the server issues short-lived signed upload URLs for random keys after checking ownership; deletes go through server actions; R2 API keys never reach the browser |
+| Unauthorised image upload or deletion in storage | Only the server issues short-lived signed upload URLs for random keys after checking ownership; deletes go through server actions; R2 API keys never reach the browser |
 | Tampered plan price | The estimate is computed by a database trigger (`saved_plans_prepare`) from the live package and option prices; the API role cannot even write the price column |
 | Malicious uploads (scripts disguised as images) | Check magic bytes, allow only JPEG/PNG/WebP/HEIC, max 10 MB, re-encode to WebP, random filenames, strip EXIF (removes GPS location) |
 | XSS | React escaping by default; no `dangerouslySetInnerHTML` on user content; strict Content-Security-Policy |
