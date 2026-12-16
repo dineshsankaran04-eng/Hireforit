@@ -1,7 +1,7 @@
 -- RLS and rule tests for Milestone 3 (creator ecosystem). Run: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(35);
 
 -- Start from an empty app (local demo data is removed inside this rolled-back transaction).
 delete from auth.users where email like '%@demo.test';
@@ -112,7 +112,10 @@ reset role;
 
 -- Admin moderation ---------------------------------------------------------------------------
 select pg_temp.act_as('d4444444-4444-4444-4444-444444444444');
-select lives_ok($$ update public.portfolio_items set status = 'hidden' where id = 'bbbbbbbb-1111-0000-0000-000000000003' $$,
+update public.portfolio_items set status = 'hidden' where id = 'bbbbbbbb-1111-0000-0000-000000000003';
+select is((select status from public.portfolio_items where id = 'bbbbbbbb-1111-0000-0000-000000000003'), 'published',
+  'admins cannot change images directly (only through the audited function)');
+select lives_ok($$ select public.admin_set_portfolio_item_status('bbbbbbbb-1111-0000-0000-000000000003', 'hidden') $$,
   'admin can hide a portfolio image');
 reset role;
 select pg_temp.act_as('b2222222-2222-2222-2222-222222222222');

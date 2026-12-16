@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { siteConfig } from "@/lib/config/site";
 import { Container } from "./container";
 
@@ -9,9 +10,17 @@ export function SiteFooter() {
           <span className="font-bold text-ink-900">{siteConfig.name}</span> helps you discover creators.
           Bookings and payments happen directly between you and the creator.
         </p>
-        <p>
-          © {new Date().getFullYear()} {siteConfig.name}
-        </p>
+        <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
+          <Link href="/privacy" className="hover:text-ink-900 hover:underline">
+            Privacy
+          </Link>
+          <Link href="/terms" className="hover:text-ink-900 hover:underline">
+            Terms
+          </Link>
+          <span>
+            © {new Date().getFullYear()} {siteConfig.name}
+          </span>
+        </nav>
       </Container>
     </footer>
   );
