@@ -54,7 +54,13 @@ Needs Docker Desktop. `npm run db:start` runs Supabase locally with a test mail 
 `npm run db:reset` loads 12 demo creators (`supabase/seed.sql`); run `npm run db:seed-media` once to copy their placeholder images into `.media/`. Demo sign-ins: `creator1@demo.test` … `creator12@demo.test`, `customer1@demo.test` …, `admin@demo.test` (codes arrive in the local inbox).
 
 ### Images in development
-Uploads in `npm run dev` are stored in the `.media/` folder in the project and served at `/media/…`. Nothing needs setting up. Cloudflare R2 is only needed when the site is deployed (section 5).
+Uploads in `npm run dev` are stored in the `.media/` folder in the project and served at `/media/…`. Nothing needs setting up.
+
+### Images in production (Supabase Storage)
+1. Apply `supabase/migrations/20261216300000_media_bucket.sql` in the SQL editor. It creates the public bucket `media`.
+2. In the project folder, run `npm run media:upload`. It copies the demo images and anything in `.media/` to the bucket of the project in `.env.local`, skipping files already there.
+3. Optional, and faster: set `NEXT_PUBLIC_MEDIA_BASE_URL=https://<project ref>.supabase.co/storage/v1/object/public/media` on the host (Vercel) and redeploy. Without it, image addresses go through `/media/…`, which redirects to the bucket.
+Free plan: 1 GB of files and 5 GB of downloads a month. Images are resized before upload (a portfolio photo is about 150–400 KB).
 
 ## 4. Migrations workflow
 
