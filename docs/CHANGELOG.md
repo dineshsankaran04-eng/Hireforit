@@ -1,5 +1,14 @@
 # Changelog
 
+## Milestone 8 — Launch readiness (16 Dec 2026, waiting for approval)
+
+- Privacy policy (`/privacy`) and terms of use (`/terms`), linked from the footer and the sign-in panel. Drafts for the founder's review; the contact address comes from `NEXT_PUBLIC_CONTACT_EMAIL`.
+- Site icon (favicon, SVG and Apple touch icon).
+- Admins change data only through the audited functions: the older direct admin write policies are removed (migration `20261218100000_admin_writes_audited_only.sql`).
+- A confirmation appears after deleting your account or creator profile.
+- Nightly encrypted database backups (GitHub Actions) with an automatic restore into a fresh database and a row-count check; kept 30 days. Needs two GitHub secrets.
+- Deployment docs now describe Vercel, image storage, backups and rollback. Launch report: `docs/reviews/2026-12-16-milestone-8-launch.md`.
+
 ## Milestone 7 — Studio and Admin (16 Dec 2026, approved, merged)
 
 - Studio Analytics (`/studio/analytics`): profile views, portfolio views, call and WhatsApp taps and plans shared for the last 7, 30 or 90 days; a daily views chart with a table view; all-time saves, experiences and average rating. Each person counts once a day and the creator's own visits don't count. The Studio overview shows 30-day views and contact taps.
