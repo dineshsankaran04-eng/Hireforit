@@ -14,7 +14,7 @@ export default function TermsPage() {
     <LegalPage title="Terms of use">
       <p>
         These terms apply when you use HireForIt. By creating an account you agree to them and to our{" "}
-        <Link href="/privacy" className="text-brand-600 hover:underline">
+        <Link href="/privacy" className="text-brand-600 underline underline-offset-2">
           privacy policy
         </Link>
         . You must be 18 or older.

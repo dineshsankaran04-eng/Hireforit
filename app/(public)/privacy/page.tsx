@@ -106,7 +106,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             See and correct your details on your{" "}
-            <Link href="/account" className="text-brand-600 hover:underline">
+            <Link href="/account" className="text-brand-600 underline underline-offset-2">
               account page
             </Link>
             , and your creator profile in Studio.
