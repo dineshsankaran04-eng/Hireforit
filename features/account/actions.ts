@@ -25,7 +25,13 @@ type Supabase = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 async function confirmed(formData: FormData) {
   const parsed = confirmSchema.safeParse({ confirm: String(formData.get("confirm") ?? "").trim() });
   if (!parsed.success) {
-    return { error: { ok: false, error: "Please check the form", fieldErrors: parsed.error.flatten().fieldErrors } as ActionResult };
+    return {
+      error: {
+        ok: false,
+        error: "Please check the form",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      } as ActionResult,
+    };
   }
   const account = await getActiveAccount();
   if (!account) return { error: { ok: false, error: "Please sign in again." } as ActionResult };
@@ -58,7 +64,8 @@ export async function deleteCreatorProfile(_prev: ActionResult, formData: FormDa
   if (!files) return { ok: false, error: TRY_AGAIN };
   const { error } = await supabase.rpc("delete_my_creator_profile");
   if (error) {
-    if (error.code === "42501") return { ok: false, error: "This profile is suspended. Please contact us to remove it." };
+    if (error.code === "42501")
+      return { ok: false, error: "This profile is suspended. Please contact us to remove it." };
     return { ok: false, error: TRY_AGAIN };
   }
   await removeFiles(files);
@@ -72,7 +79,10 @@ export async function deleteAccount(_prev: ActionResult, formData: FormData): Pr
   if (!account) return denied;
   if (account.isAdmin) return { ok: false, error: "Admin accounts can't be deleted here." };
   if (account.creator?.status === "suspended") {
-    return { ok: false, error: "Your creator profile is suspended. Please contact us to delete your account." };
+    return {
+      ok: false,
+      error: "Your creator profile is suspended. Please contact us to delete your account.",
+    };
   }
 
   const supabase = await createSupabaseServerClient();

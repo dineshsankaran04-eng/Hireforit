@@ -1,7 +1,7 @@
 -- Tests for Milestone 7 (Studio analytics, admin moderation and the audit log). Run: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(54);
+select plan(56);
 
 delete from auth.users where email like '%@demo.test';
 
@@ -143,6 +143,10 @@ select is((select image_path from public.admin_remove_experience_photo((select i
   'removing a photo returns its files for deletion');
 select is((select count(*) from public.experience_photos)::int, 0, 'the photo is gone');
 
+select is(public.admin_resolve_reports('portfolio_item', 'cccccccc-1111-0000-0000-000000000001', 'dismissed', 'Fine'), 1,
+  'admins keep reported content and close its reports');
+select is((select status from public.portfolio_items where id = 'cccccccc-1111-0000-0000-000000000001'), 'published',
+  'kept content stays up');
 select lives_ok($$ select public.admin_set_portfolio_item_status('cccccccc-1111-0000-0000-000000000001', 'hidden') $$,
   'admins hide a portfolio image');
 select is((select count(*) from public.reports where status = 'open')::int, 0, 'all reports are now closed');
@@ -158,16 +162,16 @@ select lives_ok($$ select public.admin_set_account_status('c3333333-3333-3333-33
 select is((select status from public.creator_profiles where id = 'cccccccc-0000-0000-0000-000000000001'), 'draft',
   'a restored creator profile comes back as a draft');
 
-select lives_ok($$ select public.admin_save_category(null, 'Florists', 'florists', 'flower', 50, true) $$,
+select lives_ok($$ select public.admin_save_category('Florists', 'florists', 'flower', 50, true) $$,
   'admins add a category');
-select throws_ok($$ select public.admin_save_city(null, 'Bad', 'State', 'Not A Slug', 0, true) $$,
+select throws_ok($$ select public.admin_save_city('Bad', 'State', 'Not A Slug', 0, true) $$,
   '23514', null, 'slugs are checked');
-select lives_ok($$ select public.admin_save_city((select id from public.cities where slug = 'chennai'), 'Chennai', 'Tamil Nadu', 'chennai', 1, false) $$,
+select lives_ok($$ select public.admin_save_city('Chennai', 'Tamil Nadu', 'chennai', 1, false, (select id from public.cities where slug = 'chennai')) $$,
   'admins switch a city off');
 
 select throws_ok($$ update public.admin_audit_logs set note = 'changed' $$, '42501', null,
   'the audit log cannot be edited, even by admins');
-select is((select count(*) from public.admin_audit_logs where admin_id = 'a0000000-0000-0000-0000-00000000000a')::int, 10,
+select is((select count(*) from public.admin_audit_logs where admin_id = 'a0000000-0000-0000-0000-00000000000a')::int, 11,
   'every admin change wrote one audit entry');
 reset role;
 

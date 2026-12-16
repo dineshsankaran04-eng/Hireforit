@@ -21,6 +21,7 @@ export const rateRules = {
   reportsPerUser: { max: 20, windowSeconds: 24 * 60 * 60 },
   // Per IP, generous for carrier NAT; views are also counted once per viewer per day.
   viewsPerIp: { max: 600, windowSeconds: 60 * 60 },
+  adminWritesPerUser: { max: 600, windowSeconds: 60 * 60 },
 } satisfies Record<string, RateRule>;
 
 /**

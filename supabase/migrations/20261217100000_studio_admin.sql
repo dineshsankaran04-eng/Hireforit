@@ -324,28 +324,27 @@ begin
 end;
 $$;
 
--- Close a report without changing the content.
-create or replace function public.admin_resolve_report(target uuid, outcome text, note text default null)
-returns void
+-- Close the open reports about something without changing it ("keep").
+create or replace function public.admin_resolve_reports(kind text, target uuid, outcome text, note text default null)
+returns integer
 language plpgsql
 volatile
 security definer
 set search_path = ''
 as $$
 declare
-  r public.reports;
+  closed integer;
 begin
   perform public.require_admin();
   if outcome not in ('actioned', 'dismissed') then
     raise exception 'Unknown outcome' using errcode = '22023';
   end if;
-  select * into r from public.reports where id = target for update;
-  if not found then
-    raise exception 'Not found' using errcode = 'P0002';
+  closed := public.close_reports(kind, target, outcome);
+  if closed > 0 then
+    perform public.write_audit('reports.' || outcome, kind, target, null,
+      jsonb_build_object('closed', closed), note);
   end if;
-  update public.reports set status = outcome, resolved_by = auth.uid(), resolved_at = now() where id = target;
-  perform public.write_audit('report.' || outcome, 'report', target,
-    jsonb_build_object('status', r.status), jsonb_build_object('status', outcome), note);
+  return closed;
 end;
 $$;
 
@@ -421,7 +420,7 @@ $$;
 
 -- Categories and cities (D6): add or edit. Deleting is replaced by switching off.
 create or replace function public.admin_save_category(
-  target uuid, name text, slug text, icon text, sort_order integer, is_active boolean
+  name text, slug text, icon text, sort_order integer, is_active boolean, target uuid default null
 )
 returns uuid
 language plpgsql
@@ -458,7 +457,7 @@ end;
 $$;
 
 create or replace function public.admin_save_city(
-  target uuid, name text, state text, slug text, sort_order integer, is_active boolean
+  name text, state text, slug text, sort_order integer, is_active boolean, target uuid default null
 )
 returns uuid
 language plpgsql
@@ -698,11 +697,11 @@ revoke execute on function
   public.admin_set_experience_status(uuid, text, text),
   public.admin_set_portfolio_item_status(uuid, text, text),
   public.admin_remove_experience_photo(uuid, text),
-  public.admin_resolve_report(uuid, text, text),
+  public.admin_resolve_reports(text, uuid, text, text),
   public.admin_set_creator_status(uuid, boolean, text),
   public.admin_set_account_status(uuid, boolean, text),
-  public.admin_save_category(uuid, text, text, text, integer, boolean),
-  public.admin_save_city(uuid, text, text, text, integer, boolean),
+  public.admin_save_category(text, text, text, integer, boolean, uuid),
+  public.admin_save_city(text, text, text, integer, boolean, uuid),
   public.admin_stats(),
   public.admin_list_reports(boolean, integer),
   public.admin_list_users(text, integer, integer),
@@ -712,11 +711,11 @@ grant execute on function
   public.admin_set_experience_status(uuid, text, text),
   public.admin_set_portfolio_item_status(uuid, text, text),
   public.admin_remove_experience_photo(uuid, text),
-  public.admin_resolve_report(uuid, text, text),
+  public.admin_resolve_reports(text, uuid, text, text),
   public.admin_set_creator_status(uuid, boolean, text),
   public.admin_set_account_status(uuid, boolean, text),
-  public.admin_save_category(uuid, text, text, text, integer, boolean),
-  public.admin_save_city(uuid, text, text, text, integer, boolean),
+  public.admin_save_category(text, text, text, integer, boolean, uuid),
+  public.admin_save_city(text, text, text, integer, boolean, uuid),
   public.admin_stats(),
   public.admin_list_reports(boolean, integer),
   public.admin_list_users(text, integer, integer),

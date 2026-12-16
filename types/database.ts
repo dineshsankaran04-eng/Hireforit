@@ -1086,7 +1086,10 @@ export type Database = {
           thumb_path: string;
         }[];
       };
-      admin_resolve_report: { Args: { note?: string; outcome: string; target: string }; Returns: undefined };
+      admin_resolve_reports: {
+        Args: { kind: string; note?: string; outcome: string; target: string };
+        Returns: number;
+      };
       admin_save_category: {
         Args: {
           icon: string;
@@ -1094,7 +1097,7 @@ export type Database = {
           name: string;
           slug: string;
           sort_order: number;
-          target: string;
+          target?: string;
         };
         Returns: string;
       };
@@ -1105,7 +1108,7 @@ export type Database = {
           slug: string;
           sort_order: number;
           state: string;
-          target: string;
+          target?: string;
         };
         Returns: string;
       };

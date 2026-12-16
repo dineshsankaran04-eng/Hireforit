@@ -21,9 +21,13 @@ export async function viewerHash(secret: string, accountId: string | null): Prom
   if (!agent || BOT.test(agent)) return null;
   const who = accountId ? `account:${accountId}` : `visitor:${await getClientIp()}|${agent.slice(0, 200)}`;
   const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [
-    "sign",
-  ]);
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
   const mac = await crypto.subtle.sign("HMAC", key, enc.encode(`${indiaDay()}|${who}`));
   return Array.from(new Uint8Array(mac), (b) => b.toString(16).padStart(2, "0")).join("");
 }

@@ -49,8 +49,12 @@ export function ViewsChart({ daily }: { daily: DailyViews[] }) {
         <table className="mt-2 w-full max-w-sm text-left">
           <thead>
             <tr className="border-b border-line">
-              <th scope="col" className="py-1 font-bold">Day</th>
-              <th scope="col" className="py-1 text-right font-bold">Profile views</th>
+              <th scope="col" className="py-1 font-bold">
+                Day
+              </th>
+              <th scope="col" className="py-1 text-right font-bold">
+                Profile views
+              </th>
             </tr>
           </thead>
           <tbody>

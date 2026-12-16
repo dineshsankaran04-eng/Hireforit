@@ -45,8 +45,9 @@ export const studioNav: NavItem[] = [
 export const adminNav: NavItem[] = [
   { href: "/admin", label: "Overview", icon: ShieldCheck },
   { href: "/admin/reports", label: "Reports", icon: Flag },
+  { href: "/admin/content", label: "Content", icon: Image },
   { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/categories", label: "Categories", icon: Tags },
+  { href: "/admin/categories", label: "Categories and cities", icon: Tags },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
 ];
 

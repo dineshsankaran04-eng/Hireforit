@@ -3,7 +3,8 @@ import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardBody, CardTitle } from "@/components/ui/card";
 import { ViewsChart } from "@/features/analytics/components/views-chart";
-import { getCreatorStats, parsePeriod, PERIODS } from "@/features/analytics/queries";
+import { parsePeriod, PERIODS } from "@/features/analytics/period";
+import { getCreatorStats } from "@/features/analytics/queries";
 import { requireCreator } from "@/lib/auth/guards";
 import { cn } from "@/lib/utils/cn";
 

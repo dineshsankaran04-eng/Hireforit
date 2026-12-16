@@ -10,7 +10,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { viewerHash } from "./viewer";
 
 const input = z.object({
-  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(40),
+  slug: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    .max(40),
   event: z.enum(["profile_view", "portfolio_view"]),
 });
 

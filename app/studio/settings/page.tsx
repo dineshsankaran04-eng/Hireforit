@@ -18,7 +18,10 @@ export default async function StudioSettingsPage() {
             <CardTitle>Profile address</CardTitle>
             <p className="text-sm text-ink-500">
               Your profile lives at{" "}
-              <Link href={`/creator/${creator.slug}`} className="font-semibold text-brand-600 hover:underline">
+              <Link
+                href={`/creator/${creator.slug}`}
+                className="font-semibold text-brand-600 hover:underline"
+              >
                 /creator/{creator.slug}
               </Link>
               . You can change it, and your name, on the{" "}

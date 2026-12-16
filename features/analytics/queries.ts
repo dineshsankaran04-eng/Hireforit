@@ -2,13 +2,7 @@ import "server-only";
 import { queryFailed } from "@/lib/supabase/query-error";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const PERIODS = [7, 30, 90] as const;
-export type Period = (typeof PERIODS)[number];
-
-export function parsePeriod(value: unknown): Period {
-  const n = Number(value);
-  return (PERIODS as readonly number[]).includes(n) ? (n as Period) : 30;
-}
+import type { Period } from "./period";
 
 export type DailyViews = { day: string; views: number };
 
