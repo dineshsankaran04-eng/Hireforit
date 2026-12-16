@@ -59,7 +59,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                   <CardBody className="gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="flex min-w-0 flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold">{u.full_name}</span>
+                        <span className="font-bold">{u.full_name || "No name yet"}</span>
                         <StatusBadge status={u.status} />
                         {u.is_admin ? <Badge tone="brand">Admin</Badge> : null}
                       </div>

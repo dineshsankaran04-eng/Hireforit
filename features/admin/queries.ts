@@ -1,13 +1,17 @@
 import "server-only";
+import { requireAdmin } from "@/lib/auth/guards";
 import { queryFailed } from "@/lib/supabase/query-error";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
  * Admin reads. They run as the signed-in admin; the admin_* functions and RLS
  * check is_admin() in the database, so a non-admin gets an error, never data.
+ * Each read also checks first, because Next.js renders a page alongside its
+ * layout, so the layout's check alone doesn't stop the page's queries.
  */
 
 export async function getAdminStats() {
+  await requireAdmin();
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("admin_stats").single();
   if (error) throw queryFailed("admin stats", error);
@@ -15,6 +19,7 @@ export async function getAdminStats() {
 }
 
 export async function listReportGroups(onlyOpen: boolean) {
+  await requireAdmin();
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("admin_list_reports", { only_open: onlyOpen, max_items: 100 });
   if (error) throw queryFailed("reports", error);
@@ -25,6 +30,7 @@ export const EXPERIENCE_FILTERS = ["all", "hidden", "published", "removed"] as c
 export type ExperienceFilter = (typeof EXPERIENCE_FILTERS)[number];
 
 export async function listAdminExperiences(filter: ExperienceFilter) {
+  await requireAdmin();
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("admin_list_experiences", {
     status_filter: filter === "all" ? undefined : filter,
@@ -37,6 +43,7 @@ export async function listAdminExperiences(filter: ExperienceFilter) {
 export const USERS_PER_PAGE = 25;
 
 export async function listUsers(search: string, page: number) {
+  await requireAdmin();
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("admin_list_users", {
     search: search || undefined,
@@ -49,6 +56,7 @@ export async function listUsers(search: string, page: number) {
 
 /** All categories and cities, switched-off ones included (admins can read them through RLS). */
 export async function listReferenceData() {
+  await requireAdmin();
   const supabase = await createSupabaseServerClient();
   const [categories, cities] = await Promise.all([
     supabase
@@ -70,6 +78,7 @@ export async function listReferenceData() {
 export const AUDIT_PAGE = 50;
 
 export async function listAuditLog(page: number) {
+  await requireAdmin();
   const supabase = await createSupabaseServerClient();
   const from = (page - 1) * AUDIT_PAGE;
   const { data, error } = await supabase

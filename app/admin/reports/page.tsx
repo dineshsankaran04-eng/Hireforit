@@ -96,7 +96,7 @@ export default async function AdminReportsPage({ searchParams }: PageProps<"/adm
                           {!open ? <StatusBadge status={g.status} /> : null}
                         </div>
                         <p className="font-semibold">
-                          {g.title ?? "Untitled"}
+                          {g.content_status ? (g.title ?? "Untitled") : "Deleted by its owner"}
                           {g.creator_name && g.target_type !== "creator" ? (
                             <span className="font-normal text-ink-500"> · about {g.creator_name}</span>
                           ) : null}

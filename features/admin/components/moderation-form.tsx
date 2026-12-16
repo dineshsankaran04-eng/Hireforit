@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useId, type FormEvent } from "react";
+import { useId, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,19 +34,21 @@ export function ModerationForm({
   decisions: Decision[];
   label: string;
 }) {
-  const { state, action, pending } = useActionForm(moderate);
+  // `action` is the no-JavaScript fallback. With JavaScript the result is shown as a
+  // toast from here, because a decision often removes this card from the list.
+  const { action } = useActionForm(moderate);
+  const [pending, start] = useTransition();
   const noteId = useId();
-
-  useEffect(() => {
-    if (!state.ok) toast.error(state.error);
-    else if (state.message) toast.success(state.message);
-  }, [state]);
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const formData = new FormData(event.currentTarget, submitter);
-    startTransition(() => action(formData));
+    start(async () => {
+      const result = await moderate({ ok: true }, formData);
+      if (!result.ok) toast.error(result.error);
+      else toast.success(result.message ?? "Done");
+    });
   };
 
   if (!decisions.length) return null;
