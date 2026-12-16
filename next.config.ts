@@ -15,8 +15,8 @@ const mediaOrigin = originOf(process.env.NEXT_PUBLIC_MEDIA_BASE_URL);
 
 /**
  * Content-Security-Policy (docs/SECURITY.md section 5; audit finding M1).
- * Resources may only come from this site, Supabase (sign-in and data) and the image
- * bucket. Scripts still allow inline code because Next.js adds inline bootstrap scripts;
+ * Resources may only come from this site, Supabase (sign-in, data and image storage)
+ * and the image bucket address. Scripts still allow inline code because Next.js adds inline bootstrap scripts;
  * a nonce-based script policy would force every page to render per request, so it is
  * decided at launch (Milestone 8).
  */
@@ -24,7 +24,8 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  ["img-src 'self' data: blob:", mediaOrigin].filter(Boolean).join(" "),
+  // Supabase is allowed for images too: they are stored in its Storage bucket.
+  ["img-src 'self' data: blob:", mediaOrigin, supabaseOrigin].filter(Boolean).join(" "),
   "font-src 'self' data:",
   ["connect-src 'self'", supabaseOrigin, supabaseOrigin?.replace(/^http/, "ws"), isDev ? "ws: wss:" : null]
     .filter(Boolean)
@@ -58,8 +59,8 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4mb" },
   },
   images: {
-    // Images are resized before upload and served from Cloudflare R2.
-    // The built-in optimiser would need a paid service on Cloudflare, so it is off.
+    // Images are resized before upload and served from the Supabase Storage bucket.
+    // The built-in optimiser would need a paid plan, so it is off.
     unoptimized: true,
   },
   turbopack: {

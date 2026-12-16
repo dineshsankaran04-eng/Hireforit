@@ -1,10 +1,12 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { contentTypeForKey, isMediaKey } from "./keys";
 
 /**
  * Where images are stored.
- * - Production on Cloudflare: the R2 bucket bound as MEDIA.
+ * - Production: the public Supabase Storage bucket "media" (written with the service
+ *   role only). On Cloudflare, MEDIA_DRIVER=r2 uses the R2 bucket bound as MEDIA instead.
  * - Development (`next dev`) and browser tests (MEDIA_DRIVER=filesystem): a local
  *   `.media/` folder, which the demo data script also fills.
  */
@@ -69,6 +71,32 @@ function filesystemStore(): MediaStore {
   };
 }
 
+export const STORAGE_BUCKET = "media";
+
+function supabaseStore(): MediaStore {
+  const bucket = () => createSupabaseAdminClient().storage.from(STORAGE_BUCKET);
+  return {
+    async put(key, bytes) {
+      const { error } = await bucket().upload(key, bytes, {
+        contentType: contentTypeForKey(key),
+        cacheControl: "31536000",
+        upsert: false,
+      });
+      if (error) throw new Error(`Storage upload failed: ${error.message}`);
+    },
+    async get(key) {
+      const { data, error } = await bucket().download(key);
+      if (error || !data) return null;
+      return { body: new Uint8Array(await data.arrayBuffer()), contentType: contentTypeForKey(key) };
+    },
+    async delete(keys) {
+      if (!keys.length) return;
+      const { error } = await bucket().remove(keys);
+      if (error) throw new Error(`Storage delete failed: ${error.message}`);
+    },
+  };
+}
+
 function boundBucket(): R2Like | null {
   try {
     const env = getCloudflareContext().env as unknown as { MEDIA?: R2Like };
@@ -78,13 +106,26 @@ function boundBucket(): R2Like | null {
   }
 }
 
+function usesLocalFolder(): boolean {
+  return process.env.MEDIA_DRIVER === "filesystem" || process.env.NODE_ENV !== "production";
+}
+
+/**
+ * The public Supabase Storage address of an image when images live there, else null.
+ * Lets /media redirect when NEXT_PUBLIC_MEDIA_BASE_URL hasn't been set.
+ */
+export function publicStorageUrl(key: string): string | null {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (usesLocalFolder() || process.env.MEDIA_DRIVER === "r2" || !base) return null;
+  return `${base.replace(/\/$/, "")}/storage/v1/object/public/${STORAGE_BUCKET}/${key}`;
+}
+
 export function getMediaStore(): MediaStore {
-  if (process.env.MEDIA_DRIVER === "filesystem" || process.env.NODE_ENV !== "production") {
-    return filesystemStore();
-  }
+  if (usesLocalFolder()) return filesystemStore();
+  if (process.env.MEDIA_DRIVER !== "r2") return supabaseStore();
   const bucket = boundBucket();
   if (bucket) return r2Store(bucket);
-  throw new Error("Image storage is not configured (R2 bucket binding MEDIA is missing).");
+  throw new Error("MEDIA_DRIVER=r2 but the R2 bucket binding MEDIA is missing.");
 }
 
 /** Guards against path tricks before any store call. */

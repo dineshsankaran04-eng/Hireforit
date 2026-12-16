@@ -31,7 +31,7 @@ Versions checked on 5 Dec 2026; exact pins are set in Milestone 1 and recorded i
 | Forms | React Hook Form + Zod | RHF 7.x, Zod 4.x |
 | Tests | Vitest, React Testing Library, Playwright, pgTAP for RLS | Vitest 5.x, Playwright 1.65.x |
 | Hosting | Cloudflare Workers + `@opennextjs/cloudflare` | 1.20.x (supports Next ≥16.4.5) |
-| Images | Cloudflare R2 (S3-compatible), bound to the Worker | — |
+| Images | Supabase Storage, public bucket `media` (founder decision, 16 Dec 2026; R2 still possible with `MEDIA_DRIVER=r2`) | — |
 | CI/CD | GitHub Actions (Linux runners) | — |
 
 ## 3. Code layout
@@ -83,10 +83,10 @@ Built in Milestone 2.
 
 ## 6. Images
 
-- Stored in **Cloudflare R2** (decision D8): public bucket `hireforit-media`, bound to the Worker as `MEDIA`. Keys are random and grouped by kind and creator: `avatars/`, `portfolio/`, `services/` (`experiences/` in Milestone 6), e.g. `portfolio/<creatorId>/<uuid>-d.webp` (display) and `-t.webp` (thumbnail).
-- **Upload flow (built in Milestone 3):** the browser resizes the photo (`lib/media/resize.ts`: display ≤1600 px, thumbnail ≤600 px; avatars cropped square ≤512 px) and re-encodes it to WebP (JPEG on Safari, which can't encode WebP). Re-encoding drops EXIF, including GPS location. The two files are posted to a server action, which checks the account and ownership and applies a rate limit (60 uploads an hour). It then reads the real format and pixel size from the bytes (`lib/media/image-info.ts`; only WebP/JPEG, size caps 3 MB and 512 KB) and writes both files through the R2 binding. Only then is the database row inserted; if that fails, the files are deleted.
-- No R2 API keys exist anywhere: the Worker's binding is the only writer, so there is nothing to leak. All ownership checks happen in the server action, and the database row (protected by RLS) is the source of truth.
-- **Serving:** in production, images load straight from the public bucket address (`NEXT_PUBLIC_MEDIA_BASE_URL`), so they don't count against Worker requests. Locally there is no bucket; files go to `.media/` and the app serves them at `/media/...` (`lib/media/store.ts`). Browser tests set `MEDIA_DRIVER=filesystem`.
+- Stored in **Supabase Storage** (founder decision, 16 Dec 2026, replacing Cloudflare R2 when the site moved to Vercel): public bucket `media`, created by migration `20261216300000_media_bucket.sql` (4 MB limit, WebP and JPEG only). Keys are random and grouped by kind and creator: `avatars/`, `portfolio/`, `services/` (`experiences/` in Milestone 6), e.g. `portfolio/<creatorId>/<uuid>-d.webp` (display) and `-t.webp` (thumbnail).
+- **Upload flow (built in Milestone 3):** the browser resizes the photo (`lib/media/resize.ts`: display ≤1600 px, thumbnail ≤600 px; avatars cropped square ≤512 px) and re-encodes it to WebP (JPEG on Safari, which can't encode WebP). Re-encoding drops EXIF, including GPS location. The two files are posted to a server action, which checks the account and ownership and applies a rate limit (60 uploads an hour). It then reads the real format and pixel size from the bytes (`lib/media/image-info.ts`; only WebP/JPEG, size caps 3 MB and 512 KB) and writes both files to the bucket with the service role. Only then is the database row inserted; if that fails, the files are deleted.
+- Nobody can write to the bucket through the API: there are no storage write policies, so only the server's service role (`lib/media/store.ts`, via `lib/supabase/admin.ts`) adds or removes files, after its own checks. All ownership checks happen in the server action, and the database row (protected by RLS) is the source of truth.
+- **Serving:** in production, images load straight from the public bucket address when `NEXT_PUBLIC_MEDIA_BASE_URL` is set to `https://<project ref>.supabase.co/storage/v1/object/public/media`. If it isn't set, `/media/...` redirects there (308, cached a year). Locally there is no bucket; files go to `.media/` and the app serves them at `/media/...` (`lib/media/store.ts`). Browser tests set `MEDIA_DRIVER=filesystem`.
 - When a creator removes a photo, its files are deleted from storage; the row is soft-deleted for moderation history.
 - Phone and WhatsApp numbers are never put in page HTML; a server action hands out the `tel:` / `wa.me` link to signed-in people (logging of these contact intents arrives in Milestone 4).
 

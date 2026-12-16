@@ -15,7 +15,7 @@ Milestones 3 (creator ecosystem) and 4 (customer discovery) approved and merged 
 - Work milestone by milestone; stop for founder approval at the end of each.
 - **Never push to GitHub or merge to `main` without the founder's explicit approval.**
 - V1 login: email + Google only. No phone OTP.
-- Zero-spend stack (D8): Supabase Free (data, auth), Cloudflare R2 (images, backups), Workers free tier. No Supabase Storage, no Cloudflare Images, no paid services without approval.
+- Zero-spend stack (D8): Supabase Free (data, auth and, since 16 Dec 2026, image storage in the public `media` bucket), free hosting. No Cloudflare Images, no paid services without approval.
 - Package planner is in V1; prices are always recomputed on the server.
 - No payments, bookings, calendars, chat or other out-of-scope features. Ideas go to `docs/FUTURE_ROADMAP.md`.
 - Every table has RLS, with pgTAP tests in `supabase/tests`. Every write is a server action: Zod → `getActiveAccount()`/guards in `lib/auth` → permission check → write.
@@ -53,5 +53,5 @@ At the end of every milestone, before asking for approval, on that milestone's c
 - OpenNext Cloudflare build isn't fully supported on Windows; use CI or WSL.
 - Build prints a "middleware is deprecated" notice; intentional (see ARCHITECTURE.md section 9).
 - Studio Analytics and Settings and all Admin sections (including the reports queue) are placeholders until Milestone 7; access checks are live. Hidden experiences wait for the Milestone 7 admin review.
-- Images: `.media/` folder locally (`npm run db:seed-media` for demo images); R2 binding `MEDIA` in production (docs/ARCHITECTURE.md section 6).
+- Images: `.media/` folder locally (`npm run db:seed-media` for demo images); Supabase Storage bucket `media` in production, written only by the server's service role (docs/ARCHITECTURE.md section 6). `npm run media:upload` copies demo and local images to the bucket.
 - Browser tests for sign-in need local Supabase (`npm run db:start`, Docker).
