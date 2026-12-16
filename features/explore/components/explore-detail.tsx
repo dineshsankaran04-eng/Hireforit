@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { DialogTitle } from "@/components/ui/dialog";
 import { ImageFrame } from "@/components/ui/image-frame";
+import { ViewTracker } from "@/features/analytics/components/view-tracker";
 import { ReportButton } from "@/features/experiences/components/report-button";
 import { fromPrice } from "@/lib/format/price";
 import { mediaUrl } from "@/lib/media/url";
@@ -38,6 +39,7 @@ export function ExploreDetail({
 
   return (
     <article className="flex flex-col gap-8">
+      {item.kind === "portfolio" ? <ViewTracker slug={item.creator_slug} event="portfolio_view" /> : null}
       <div className="grid gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-start">
         <div className="mx-auto w-full" style={{ maxWidth: `calc(70dvh * ${item.width / item.height})` }}>
           <ImageFrame

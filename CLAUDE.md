@@ -4,7 +4,7 @@ Guidance for AI coding agents and developers. Also read `AGENTS.md` (Next.js 16 
 
 ## Current milestone
 
-Milestones 3 (creator ecosystem) and 4 (customer discovery) approved and merged to `main` (15 Dec 2026), with the skills setup and quality pass. Milestone 5 (Explore) approved and merged (15 Dec 2026). Milestone 6 (community experiences) approved and merged (16 Dec 2026). Milestone 7 (Studio and Admin) in progress on `feature/studio-admin`. Milestones 2–6 are live on the hosted Supabase project `hireforit-dev` (Mumbai).
+Milestones 3 (creator ecosystem) and 4 (customer discovery) approved and merged to `main` (15 Dec 2026), with the skills setup and quality pass. Milestone 5 (Explore) approved and merged (15 Dec 2026). Milestone 6 (community experiences) approved and merged (16 Dec 2026). Milestone 7 (Studio and Admin) approved and merged (16 Dec 2026). Images are in Supabase Storage (16 Dec 2026). Milestones 2–7 are live on the hosted Supabase project `hireforit-dev` (Mumbai).
 
 ## Read first
 
@@ -52,6 +52,6 @@ At the end of every milestone, before asking for approval, on that milestone's c
 
 - OpenNext Cloudflare build isn't fully supported on Windows; use CI or WSL.
 - Build prints a "middleware is deprecated" notice; intentional (see ARCHITECTURE.md section 9).
-- Studio Analytics and Settings and all Admin sections (including the reports queue) are placeholders until Milestone 7; access checks are live. Hidden experiences wait for the Milestone 7 admin review.
+- Admin changes go through the audited `admin_*` database functions only; don't write admin updates directly to tables.
 - Images: `.media/` folder locally (`npm run db:seed-media` for demo images); Supabase Storage bucket `media` in production, written only by the server's service role (docs/ARCHITECTURE.md section 6). `npm run media:upload` copies demo and local images to the bucket.
 - Browser tests for sign-in need local Supabase (`npm run db:start`, Docker).

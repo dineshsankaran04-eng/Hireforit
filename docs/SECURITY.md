@@ -58,18 +58,21 @@ One shared helper per check, so authorization logic is never copied inconsistent
 
 ## 6. Rate limiting
 
-Implemented in the app with a small Postgres-backed counter (free) for: login requests, contact reveals (30/hour), saves (120/hour), plans (60/hour), uploads (60/hour), Studio writes; experiences (5/day), experience edits (60/hour) and reports (20/day). Cloudflare's free WAF rules can be added at launch for extra protection.
+Implemented in the app with a small Postgres-backed counter (free) for: login requests, contact reveals (30/hour), saves (120/hour), plans (60/hour), uploads (60/hour), Studio writes; experiences (5/day), experience edits (60/hour), reports (20/day), admin actions (600/hour) and profile views (600/hour per IP, on top of one counted view per viewer per day). Cloudflare's free WAF rules can be added at launch for extra protection.
 
 ## 7. Privacy
 
 - Collect only what the product needs. Customer phone numbers are not collected in V1.
 - EXIF metadata stripped from all uploads.
-- Users can delete their account; their experiences are removed and their reports anonymised.
+- Users can delete their account from `/account` (type DELETE to confirm): the account, profile, creator profile, plans, saves, experiences, notifications and their image files are removed, and their reports are kept without their id. Creators can delete just their creator profile from Studio Settings.
+- Profile views store only a keyed hash that changes every day, never an IP address or account id.
 - A privacy policy and terms page are required before launch (Milestone 8). They need the founder's review and ideally legal advice under India's DPDP Act 2023.
 
 ## 8. Admin and audit
 
-Every admin action (hide, remove, suspend, edit category) writes an `admin_audit_logs` row with before/after values. The table is insert-only.
+Admins change other people's data only through the `admin_*` database functions. Each checks `is_admin()` again, and the change and its `admin_audit_logs` row (before/after values and an optional note) are written in the same transaction, so no action happens without its log entry. Nobody can insert, edit or delete log rows through the API, and a trigger refuses edits and deletes for everyone. Admins can't suspend themselves or other admins, and admin accounts can't be deleted from the app. The admin area returns 404 to everyone else, and every admin page and action checks again on the server.
+
+Known gap (Low): the older table policies still let a signed-in admin update categories, cities, creator profiles and portfolio images directly through the API without an audit entry. The app never does this; it can be closed by removing those policies before launch.
 
 ## 9. Secret management
 

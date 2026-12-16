@@ -23,6 +23,87 @@ export type Database = {
   };
   public: {
     Tables: {
+      admin_audit_logs: {
+        Row: {
+          action: string;
+          admin_id: string | null;
+          after: Json | null;
+          before: Json | null;
+          created_at: string;
+          id: string;
+          note: string | null;
+          target_id: string | null;
+          target_type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          admin_id?: string | null;
+          after?: Json | null;
+          before?: Json | null;
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          target_id?: string | null;
+          target_type: string;
+        };
+        Update: {
+          action?: string;
+          admin_id?: string | null;
+          after?: Json | null;
+          before?: Json | null;
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          target_id?: string | null;
+          target_type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "admin_audit_logs_admin_id_fkey";
+            columns: ["admin_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      analytics_events: {
+        Row: {
+          created_at: string;
+          creator_id: string;
+          day: string;
+          event: string;
+          id: string;
+          viewer_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          creator_id: string;
+          day?: string;
+          event: string;
+          id?: string;
+          viewer_hash: string;
+        };
+        Update: {
+          created_at?: string;
+          creator_id?: string;
+          day?: string;
+          event?: string;
+          id?: string;
+          viewer_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "analytics_events_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creator_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       categories: {
         Row: {
           created_at: string;
@@ -948,6 +1029,122 @@ export type Database = {
       };
     };
     Functions: {
+      admin_list_experiences: {
+        Args: { max_items?: number; status_filter?: string };
+        Returns: {
+          author_name: string;
+          created_at: string;
+          creator_name: string;
+          creator_slug: string;
+          id: string;
+          photo_count: number;
+          report_count: number;
+          status: string;
+          title: string;
+        }[];
+      };
+      admin_list_reports: {
+        Args: { max_items?: number; only_open?: boolean };
+        Returns: {
+          content_status: string;
+          creator_name: string;
+          creator_slug: string;
+          details: string[];
+          first_reported: string;
+          last_reported: string;
+          link: string;
+          reasons: string[];
+          report_count: number;
+          status: string;
+          target_id: string;
+          target_type: string;
+          thumb_path: string;
+          title: string;
+        }[];
+      };
+      admin_list_users: {
+        Args: { max_items?: number; page_offset?: number; search?: string };
+        Returns: {
+          created_at: string;
+          creator_id: string;
+          creator_name: string;
+          creator_slug: string;
+          creator_status: string;
+          email: string;
+          full_name: string;
+          id: string;
+          is_admin: boolean;
+          status: string;
+          total_count: number;
+        }[];
+      };
+      admin_remove_experience_photo: {
+        Args: { note?: string; target: string };
+        Returns: {
+          experience_id: string;
+          image_path: string;
+          thumb_path: string;
+        }[];
+      };
+      admin_resolve_reports: {
+        Args: { kind: string; note?: string; outcome: string; target: string };
+        Returns: number;
+      };
+      admin_save_category: {
+        Args: {
+          icon: string;
+          is_active: boolean;
+          name: string;
+          slug: string;
+          sort_order: number;
+          target?: string;
+        };
+        Returns: string;
+      };
+      admin_save_city: {
+        Args: {
+          is_active: boolean;
+          name: string;
+          slug: string;
+          sort_order: number;
+          state: string;
+          target?: string;
+        };
+        Returns: string;
+      };
+      admin_set_account_status: {
+        Args: { note?: string; suspend: boolean; target: string };
+        Returns: undefined;
+      };
+      admin_set_creator_status: {
+        Args: { note?: string; suspend: boolean; target: string };
+        Returns: undefined;
+      };
+      admin_set_experience_status: {
+        Args: { new_status: string; note?: string; target: string };
+        Returns: undefined;
+      };
+      admin_set_portfolio_item_status: {
+        Args: { new_status: string; note?: string; target: string };
+        Returns: undefined;
+      };
+      admin_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          accounts: number;
+          contact_taps_30d: number;
+          creators_draft: number;
+          creators_published: number;
+          creators_suspended: number;
+          experiences_hidden: number;
+          experiences_published: number;
+          new_accounts_7d: number;
+          open_reports: number;
+          profile_views_30d: number;
+          suspended_accounts: number;
+        }[];
+      };
+      close_reports: { Args: { kind: string; outcome: string; target: string }; Returns: number };
       creator_experience_summary: {
         Args: { target: string };
         Returns: {
@@ -959,6 +1156,21 @@ export type Database = {
       creator_is_public: { Args: { target: string }; Returns: boolean };
       creator_publish_gaps: { Args: { target: string }; Returns: string[] };
       creator_search_document: { Args: { target: string }; Returns: unknown };
+      creator_stats: {
+        Args: { days?: number };
+        Returns: {
+          average_rating: number;
+          call_taps: number;
+          daily: Json;
+          experiences: number;
+          plan_shares: number;
+          portfolio_views: number;
+          profile_views: number;
+          saves: number;
+          whatsapp_taps: number;
+        }[];
+      };
+      delete_my_creator_profile: { Args: Record<PropertyKey, never>; Returns: undefined };
       experience_detail: {
         Args: { target: string };
         Returns: {
@@ -1074,6 +1286,13 @@ export type Database = {
           whatsapp_phone: string;
         }[];
       };
+      my_media_files: {
+        Args: { with_account?: boolean };
+        Returns: {
+          folder_id: string;
+          path: string;
+        }[];
+      };
       owns_creator: { Args: { target: string }; Returns: boolean };
       owns_experience: { Args: { target: string }; Returns: boolean };
       owns_service: { Args: { target: string }; Returns: boolean };
@@ -1102,10 +1321,12 @@ export type Database = {
         Args: { bucket: string; max_hits: number; window_seconds: number };
         Returns: boolean;
       };
+      record_creator_view: { Args: { event: string; target: string; viewer: string }; Returns: boolean };
       report_content: {
         Args: { details?: string; reason: string; target_id: string; target_type: string };
         Returns: boolean;
       };
+      require_admin: { Args: Record<PropertyKey, never>; Returns: string };
       reveal_creator_contact: { Args: { channel: string; target: string }; Returns: string };
       same_creator: { Args: { item: string; service: string }; Returns: boolean };
       search_creators: {
@@ -1139,6 +1360,17 @@ export type Database = {
       search_query: { Args: { match_all?: boolean; q: string }; Returns: unknown };
       service_is_public: { Args: { target: string }; Returns: boolean };
       share_plan: { Args: { target: string }; Returns: string };
+      write_audit: {
+        Args: {
+          action: string;
+          after: Json;
+          before: Json;
+          note: string;
+          target_id: string;
+          target_type: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;

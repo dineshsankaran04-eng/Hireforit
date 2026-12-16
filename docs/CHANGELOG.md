@@ -1,6 +1,15 @@
 # Changelog
 
-## Images in Supabase Storage (16 Dec 2026, waiting for approval)
+## Milestone 7 — Studio and Admin (16 Dec 2026, approved, merged)
+
+- Studio Analytics (`/studio/analytics`): profile views, portfolio views, call and WhatsApp taps and plans shared for the last 7, 30 or 90 days; a daily views chart with a table view; all-time saves, experiences and average rating. Each person counts once a day and the creator's own visits don't count. The Studio overview shows 30-day views and contact taps.
+- Studio Settings: profile address and "Delete creator profile". Account page: "Delete your account". Both are permanent and ask you to type DELETE; images are deleted too.
+- Admin: Overview with site totals; Reports queue grouped by item with Hide, Remove, Restore, Remove photo, Suspend and "Keep, close reports", each with an optional note; Content (experiences by status); Users (search, suspend or restore an account or creator profile); Categories and cities (add, edit, switch off); Audit log. The people affected get a notification.
+- Status colours are a little darker so small labels pass contrast checks (DESIGN.md).
+- Database: migration `20261217100000_studio_admin.sql` (`analytics_events`, `admin_audit_logs`, `creator_stats`, `record_creator_view`, the `admin_*` functions, self-deletion functions).
+- Tests: 56 new pgTAP checks, 7 unit tests, 5 browser journeys.
+
+## Images in Supabase Storage (16 Dec 2026, approved, merged)
 
 - Founder decision: images move from Cloudflare R2 to a public Supabase Storage bucket, `media`, because the site now runs on Vercel, where uploads failed. Keys and the upload rules stay the same; only the server's service role can write files.
 - `/media/...` redirects to the bucket when `NEXT_PUBLIC_MEDIA_BASE_URL` isn't set. `npm run media:upload` copies demo and local images to the bucket.

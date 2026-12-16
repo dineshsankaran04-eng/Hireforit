@@ -9,6 +9,7 @@ import { Card, CardBody } from "@/components/ui/card";
 import { ImageFrame } from "@/components/ui/image-frame";
 import { Price } from "@/components/ui/price";
 import { ContactButtons } from "@/features/creators/components/contact-buttons";
+import { ViewTracker } from "@/features/analytics/components/view-tracker";
 import { SaveCreatorButton } from "@/features/creators/components/save-creator-button";
 import { getCreatorPage, isCreatorSaved } from "@/features/creators/queries";
 import { ExperienceCard } from "@/features/experiences/components/experience-card";
@@ -91,6 +92,7 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       ) : null}
+      {isPublic && !isOwner ? <ViewTracker slug={creator.slug} event="profile_view" /> : null}
       {creator.status !== "published" ? (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg bg-accent-50 p-4 text-sm">
           <strong>Preview.</strong> Only you can see this page until you publish it.

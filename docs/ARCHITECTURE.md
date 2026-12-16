@@ -116,7 +116,7 @@ Built in Milestone 2.
 /studio                   Overview
 /studio/profile | portfolio | services | experiences | notifications | analytics | settings
 /admin                    Overview / stats
-/admin/reports | content | users | creators | categories | audit
+/admin/reports | content | users | categories | audit   (creators are managed from users; categories page also edits cities)
 /sitemap.xml  /robots.txt
 ```
 

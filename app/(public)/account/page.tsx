@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
+import { DeleteForm } from "@/features/account/components/delete-form";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { formatPostedDate } from "@/features/experiences/format";
 import { listMyExperiences } from "@/features/experiences/queries";
@@ -117,6 +118,22 @@ export default async function AccountPage() {
         </Card>
 
         <SignOutButton />
+
+        <Card id="delete-account" className="mt-6 scroll-mt-24 border-danger/30">
+          <CardBody className="gap-3">
+            <h2 className="text-lg">Delete your account</h2>
+            <p className="text-sm text-ink-500">
+              This permanently removes your account, saved creators, plans, experiences and notifications
+              {account.creator ? ", and your creator profile with its portfolio and services" : ""}. This
+              can&apos;t be undone.
+            </p>
+            {account.isAdmin ? (
+              <p className="text-sm font-semibold">Admin accounts can&apos;t be deleted here.</p>
+            ) : (
+              <DeleteForm what="account" label="Delete my account" />
+            )}
+          </CardBody>
+        </Card>
       </div>
     </Container>
   );
