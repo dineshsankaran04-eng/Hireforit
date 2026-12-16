@@ -1,7 +1,7 @@
 -- Tests for Milestone 7 (Studio analytics, admin moderation and the audit log). Run: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(48);
+select plan(54);
 
 delete from auth.users where email like '%@demo.test';
 
@@ -176,6 +176,30 @@ select pg_temp.act_as('a1111111-1111-1111-1111-111111111111');
 select is((select array_agg(type order by created_at, type) from public.notifications),
   array['experience_hidden', 'experience_restored', 'photo_removed'], 'the author hears about each decision');
 reset role;
+
+-- Deleting your own creator profile ----------------------------------------------------------------
+select pg_temp.act_as('c3333333-3333-3333-3333-333333333333');
+select is((select count(*) from public.my_media_files(false))::int, 9,
+  'a creator''s files are listed for deletion (avatar and portfolio)');
+select ok((select bool_and(folder_id = 'cccccccc-0000-0000-0000-000000000001') from public.my_media_files(false)),
+  'each file is listed with its creator folder');
+reset role;
+select pg_temp.act_as('a0000000-0000-0000-0000-00000000000a');
+select public.admin_set_creator_status('cccccccc-0000-0000-0000-000000000001', true);
+reset role;
+select pg_temp.act_as('c3333333-3333-3333-3333-333333333333');
+select throws_ok($$ select public.delete_my_creator_profile() $$, '42501', null,
+  'a suspended profile cannot be deleted by its owner');
+reset role;
+select pg_temp.act_as('a1111111-1111-1111-1111-111111111111');
+select throws_ok($$ select public.delete_my_creator_profile() $$, 'P0002', null,
+  'people without a creator profile have nothing to delete');
+reset role;
+select pg_temp.act_as('d4444444-4444-4444-4444-444444444444');
+select lives_ok($$ select public.delete_my_creator_profile() $$, 'creators delete their own profile');
+reset role;
+select is((select count(*) from public.creator_profiles where id = 'dddddddd-0000-0000-0000-000000000001')::int, 0,
+  'the profile is gone');
 
 select * from finish();
 rollback;

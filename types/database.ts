@@ -1167,6 +1167,7 @@ export type Database = {
           whatsapp_taps: number;
         }[];
       };
+      delete_my_creator_profile: { Args: Record<PropertyKey, never>; Returns: undefined };
       experience_detail: {
         Args: { target: string };
         Returns: {
@@ -1280,6 +1281,13 @@ export type Database = {
         Returns: {
           contact_phone: string;
           whatsapp_phone: string;
+        }[];
+      };
+      my_media_files: {
+        Args: { with_account?: boolean };
+        Returns: {
+          folder_id: string;
+          path: string;
         }[];
       };
       owns_creator: { Args: { target: string }; Returns: boolean };

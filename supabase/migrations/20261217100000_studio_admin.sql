@@ -493,6 +493,65 @@ end;
 $$;
 
 ------------------------------------------------------------------------------
+-- Deleting your own creator profile or account
+------------------------------------------------------------------------------
+
+-- Image files that go away with the signed-in person's creator profile and, when
+-- with_account is true, their account. folder_id is the id in the file's folder
+-- (a creator or an experience), which the server checks before deleting a file.
+create or replace function public.my_media_files(with_account boolean default false)
+returns table (folder_id uuid, path text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with me as (
+    select c.id from public.creator_profiles c where c.owner_id = auth.uid()
+  )
+  select c.id, c.avatar_path from public.creator_profiles c join me on me.id = c.id where c.avatar_path is not null
+  union all
+  select i.creator_id, unnest(array[i.image_path, i.thumb_path]) from public.portfolio_items i join me on me.id = i.creator_id
+  union all
+  select s.creator_id, s.cover_path from public.services s join me on me.id = s.creator_id where s.cover_path is not null
+  union all
+  -- Experiences about the creator are deleted with the profile, so their photos go too.
+  select p.experience_id, unnest(array[p.image_path, p.thumb_path])
+  from public.experience_photos p join public.experiences e on e.id = p.experience_id
+  where e.creator_id in (select id from me)
+     or (with_account and e.author_id = auth.uid());
+$$;
+
+-- Deletes the signed-in person's creator profile and everything on it. A
+-- suspended profile can't be deleted (that would undo the suspension).
+create or replace function public.delete_my_creator_profile()
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  c public.creator_profiles;
+begin
+  if not public.is_active_user() then
+    raise exception 'Not allowed' using errcode = '42501';
+  end if;
+  select * into c from public.creator_profiles where owner_id = auth.uid() for update;
+  if not found then
+    raise exception 'Not found' using errcode = 'P0002';
+  end if;
+  if c.status = 'suspended' then
+    raise exception 'Suspended profiles cannot be deleted' using errcode = '42501';
+  end if;
+  delete from public.creator_profiles where id = c.id;
+end;
+$$;
+
+revoke execute on function public.my_media_files(boolean), public.delete_my_creator_profile() from public, anon;
+grant execute on function public.my_media_files(boolean), public.delete_my_creator_profile() to authenticated;
+
+------------------------------------------------------------------------------
 -- Admin reads
 ------------------------------------------------------------------------------
 
