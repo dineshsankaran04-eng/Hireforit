@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
-import { Card, CardBody, CardTitle } from "@/components/ui/card";
+import { Card, CardBody } from "@/components/ui/card";
 import { DeleteForm } from "@/features/account/components/delete-form";
 import { requireCreator } from "@/lib/auth/guards";
 
@@ -15,7 +15,7 @@ export default async function StudioSettingsPage() {
       <div className="flex max-w-2xl flex-col gap-4">
         <Card>
           <CardBody className="gap-2">
-            <CardTitle>Profile address</CardTitle>
+            <h2 className="text-lg leading-tight font-bold">Profile address</h2>
             <p className="text-sm text-ink-500">
               Your profile lives at{" "}
               <Link
@@ -35,7 +35,7 @@ export default async function StudioSettingsPage() {
 
         <Card className="border-danger/30">
           <CardBody className="gap-3">
-            <CardTitle>Delete creator profile</CardTitle>
+            <h2 className="text-lg leading-tight font-bold">Delete creator profile</h2>
             <p className="text-sm text-ink-500">
               This removes your profile, portfolio, services and the customer experiences about you, and
               deletes their photos. Your customer account stays, with your saved creators and plans. This

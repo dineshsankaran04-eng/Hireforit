@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
-import { Card, CardBody, CardTitle } from "@/components/ui/card";
+import { Card, CardBody } from "@/components/ui/card";
 import { ReferenceForm } from "@/features/admin/components/reference-form";
 import { listReferenceData } from "@/features/admin/queries";
 
@@ -22,7 +22,7 @@ export default async function AdminCategoriesPage() {
         {sections.map((s) => (
           <Card key={s.kind}>
             <CardBody className="gap-4">
-              <CardTitle>{s.title}</CardTitle>
+              <h2 className="text-lg leading-tight font-bold">{s.title}</h2>
               <ul className="flex flex-col divide-y divide-line">
                 {s.rows.map((r) => (
                   <li key={r.id} className="py-3">

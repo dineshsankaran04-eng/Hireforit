@@ -19,9 +19,9 @@ colors:
   line: "#e8e8e6"
   surface-warm: "#f5f5f3"
   surface: "#ffffff"
-  success: "#12805c"
-  warning: "#b25e00"
-  danger: "#d92d20"
+  success: "#0e6e4f"
+  warning: "#9a5100"
+  danger: "#b42318"
 typography:
   display:
     fontFamily: "Plus Jakarta Sans Variable, ui-sans-serif, system-ui, sans-serif"

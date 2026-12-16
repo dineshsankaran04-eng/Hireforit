@@ -30,9 +30,9 @@
   --color-surface: #ffffff;
 
   /* Feedback */
-  --color-success: #12805c;
-  --color-warning: #b25e00;
-  --color-danger: #d92d20;
+  --color-success: #0e6e4f;
+  --color-warning: #9a5100;
+  --color-danger: #b42318;
 
   /* Layout */
   --nav-top-height: 4rem;
