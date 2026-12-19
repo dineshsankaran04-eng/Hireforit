@@ -1,6 +1,6 @@
 # HireForIt Development Roadmap, Risks and Costs
 
-Status: Milestone 7 approved; Milestone 8 in progress. Each milestone ends with a demo, a test report and a stop for founder approval. Nothing is pushed to GitHub without approval.
+Status: Milestones 0–8 approved; V1 is live at https://hireforit.vercel.app. Remaining founder steps are in docs/reviews/2026-12-16-milestone-8-launch.md. Each milestone ends with a demo, a test report and a stop for founder approval. Nothing is pushed to GitHub without approval.
 
 ## 1. Milestones
 
@@ -69,3 +69,4 @@ Prices checked 5 Dec 2026 from official pages; verify again before any upgrade.
 - [x] Milestone 5 approved and merged (15 Dec 2026)
 - [x] Milestone 6 approved and merged (16 Dec 2026)
 - [x] Milestone 7 approved and merged (16 Dec 2026)
+- [x] Milestone 8 approved and merged (19 Dec 2026)

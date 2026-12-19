@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { EmailSignIn } from "./email-sign-in";
 import { GoogleButton } from "./google-button";
 
@@ -16,8 +17,15 @@ export function SignInPanel({ next, error }: { next: string; error?: string }) {
       </div>
       <EmailSignIn next={next} />
       <p className="text-xs text-ink-500">
-        By continuing you agree to HireForIt&apos;s terms and privacy policy. New here? Signing in creates
-        your account.
+        By continuing you agree to HireForIt&apos;s{" "}
+        <Link href="/terms" className="underline hover:text-ink-900">
+          terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="underline hover:text-ink-900">
+          privacy policy
+        </Link>
+        . New here? Signing in creates your account.
       </p>
     </div>
   );

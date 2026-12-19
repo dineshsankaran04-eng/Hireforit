@@ -1,7 +1,7 @@
 -- RLS tests for Milestone 2 tables. Run: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 -- Start from an empty app (local demo data is removed inside this rolled-back transaction).
 delete from auth.users where email like '%@demo.test';
@@ -77,8 +77,10 @@ reset role;
 -- Admin ----------------------------------------------------------------------------
 select pg_temp.act_as('33333333-3333-3333-3333-333333333333');
 select ok((select count(*) from public.profiles) >= 4, 'admin can read all profiles');
-select lives_ok($$ insert into public.categories (name, slug) values ('Tattoo artists', 'tattoo-artists') $$,
-  'admin can add categories');
+select throws_ok($$ insert into public.categories (name, slug) values ('Tattoo artists', 'tattoo-artists') $$,
+  '42501', null, 'admins add categories only through the audited function');
+select lives_ok($$ select public.admin_save_category('Tattoo artists', 'tattoo-artists', null, 0, true) $$,
+  'admin can add categories through the audited function');
 reset role;
 
 -- Suspended user ----------------------------------------------------------------------

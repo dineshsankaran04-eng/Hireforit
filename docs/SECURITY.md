@@ -72,16 +72,17 @@ Implemented in the app with a small Postgres-backed counter (free) for: login re
 
 Admins change other people's data only through the `admin_*` database functions. Each checks `is_admin()` again, and the change and its `admin_audit_logs` row (before/after values and an optional note) are written in the same transaction, so no action happens without its log entry. Nobody can insert, edit or delete log rows through the API, and a trigger refuses edits and deletes for everyone. Admins can't suspend themselves or other admins, and admin accounts can't be deleted from the app. The admin area returns 404 to everyone else, and every admin page and action checks again on the server.
 
-Known gap (Low): the older table policies still let a signed-in admin update categories, cities, creator profiles and portfolio images directly through the API without an audit entry. The app never does this; it can be closed by removing those policies before launch.
+Since Milestone 8 there are no direct admin write policies on categories, cities, profiles, creator profiles or portfolio images, so every admin change goes through an audited function (migration `20261218100000_admin_writes_audited_only.sql`). Only `reserved_slugs` keeps an admin policy; it is managed in SQL, not in the app.
 
 ## 9. Secret management
 
 | Secret | Lives in |
 |---|---|
 | Supabase URL, anon key | Public env vars (safe by design with RLS) |
-| Supabase service-role key | Cloudflare secret + GitHub Actions secret only |
+| Supabase service-role key | Vercel environment variable (Production) and `.env.local` on the founder's PC only |
 | Google OAuth client secret | Supabase dashboard |
 | SMTP credentials | Supabase dashboard |
-| Cloudflare API token | GitHub Actions secret |
-| R2 access keys | Cloudflare secret + GitHub Actions secret (backups) only |
-| Database backup connection string | GitHub Actions secret only |
+| Database backup connection string (`SUPABASE_DB_URL`) | GitHub Actions secret only |
+| Backup passphrase (`BACKUP_PASSPHRASE`) | GitHub Actions secret and the founder's password manager |
+
+The GitHub repository is public: secrets never go in the code, and backups are kept only in encrypted form.
