@@ -37,6 +37,13 @@
   /* Layout */
   --nav-top-height: 4rem;
   --nav-bottom-height: 4rem;
+
+  /* Motion (DESIGN.md "Motion") */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 120ms;
+  --duration-quick: 200ms;
+  --duration-sheet: 320ms;
 }
 
 @theme inline {
@@ -85,11 +92,85 @@
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.12);
 
   /* Breakpoints: sm 640, md 768, lg 1024, xl 1280 (Tailwind defaults) */
+
+  --ease-out: var(--ease-out);
+  --animate-sheet-in: sheet-in var(--duration-sheet) var(--ease-sheet);
+  --animate-sheet-out: sheet-out 200ms var(--ease-out);
+  --animate-pop-in: pop-in var(--duration-quick) var(--ease-out);
+  --animate-pop-out: pop-out 150ms var(--ease-out);
+  --animate-fade-in: fade-in var(--duration-quick) var(--ease-out);
+  --animate-fade-out: fade-out 150ms var(--ease-out);
+  --animate-heart: heart 420ms var(--ease-out);
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes heart {
+    0% {
+      scale: 1;
+    }
+    35% {
+      scale: 1.35;
+    }
+    100% {
+      scale: 1;
+    }
+  }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    accent-color: var(--color-brand-500);
+    caret-color: var(--color-brand-500);
+  }
+  ::selection {
+    background: var(--color-brand-200);
+    color: var(--color-ink-900);
+  }
+  /* Taps respond at once (no double-tap zoom delay) on controls. */
+  a,
+  button,
+  summary,
+  label,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+  /* Anchored sections clear the sticky header. */
+  [id] {
+    scroll-margin-top: calc(var(--nav-top-height) + 1rem);
   }
   body {
     @apply bg-surface font-sans text-base text-ink-800 antialiased;
@@ -106,5 +187,39 @@
   }
   p {
     text-wrap: pretty;
+  }
+}
+
+@layer utilities {
+  /* Press feedback for tappable surfaces: a small, quick squeeze on pointer-down. */
+  .pressable {
+    transition: scale var(--duration-press) var(--ease-out);
+  }
+  .pressable:active {
+    scale: 0.97;
+  }
+  /* Horizontal rails on phones: snap, momentum, no scrollbar. */
+  .rail {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .pressable:active {
+    scale: none;
   }
 }

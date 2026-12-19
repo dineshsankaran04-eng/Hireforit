@@ -3,15 +3,16 @@ import { Search } from "lucide-react";
 import { AccountMenu } from "@/features/auth/components/account-menu";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
+import { ScrollAwareHeader } from "./scroll-aware-header";
 import { TopNavLinks } from "./top-nav-links";
 
 /**
- * Site header. Mobile: logo + search icon. Desktop (lg+): full top navigation
+ * Site header. Mobile: logo + search icon, sliding out of the way while scrolling down. Desktop (lg+): full top navigation
  * with a search field. The account menu shows "Sign in" or the signed-in person.
  */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+    <ScrollAwareHeader className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-(--nav-top-height) max-w-7xl items-center gap-4 px-4 lg:px-8">
         <Logo />
         <nav aria-label="Main" className="ml-4 hidden lg:block">
@@ -47,6 +48,6 @@ export function SiteHeader() {
           <AccountMenu />
         </div>
       </div>
-    </header>
+    </ScrollAwareHeader>
   );
 }

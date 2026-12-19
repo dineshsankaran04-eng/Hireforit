@@ -94,7 +94,7 @@ export default async function HomePage() {
                 id="home-search"
                 name="q"
                 type="search"
-                placeholder="Try “bridal makeup Chennai”"
+                placeholder="Try “bridal makeup”"
                 className="h-12 w-full rounded-full bg-surface pr-4 pl-11 text-ink-900 placeholder:text-ink-500"
               />
             </div>
@@ -110,17 +110,17 @@ export default async function HomePage() {
           <h2 id="categories-heading" className="text-xl lg:text-2xl">
             Categories
           </h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="rail -mx-4 grid auto-cols-[5rem] grid-flow-col grid-rows-2 gap-x-1 gap-y-3 overflow-x-auto px-4 sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-3 sm:grid-rows-none sm:gap-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
             {categories.map((c) => (
-              <li key={c.slug}>
+              <li key={c.slug} className="snap-start scroll-ml-4">
                 <Link
                   href={`/category/${c.slug}`}
-                  className="flex h-full items-center gap-3 rounded-lg border border-line bg-surface p-3 font-semibold hover:border-brand-200 hover:bg-brand-50"
+                  className="group pressable flex h-full flex-col items-center gap-2 rounded-lg p-1 text-center font-semibold sm:flex-row sm:gap-3 sm:border sm:border-line sm:bg-surface sm:p-3 sm:text-left sm:hover:border-brand-200 sm:hover:bg-brand-50"
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-500">
-                    <CategoryIcon icon={c.icon} className="size-5" />
+                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-500 transition-colors group-hover:bg-brand-100 sm:size-10 sm:rounded-full">
+                    <CategoryIcon icon={c.icon} className="size-6 sm:size-5" />
                   </span>
-                  <span className="text-sm leading-tight">{c.name}</span>
+                  <span className="text-xs leading-tight sm:text-sm">{c.name}</span>
                 </Link>
               </li>
             ))}
@@ -141,7 +141,7 @@ export default async function HomePage() {
 
         {recommended.length ? (
           <Section id="recommended-heading" title="Recommended for you" href={`/category/${interests[0]}`}>
-            <CreatorGrid creators={recommended} label="Recommended for you" />
+            <CreatorGrid creators={recommended} label="Recommended for you" layout="rail" />
           </Section>
         ) : null}
 
@@ -151,24 +151,24 @@ export default async function HomePage() {
             title={`Near you in ${city.name}`}
             href={`/search?city=${city.slug}&sort=popular`}
           >
-            <CreatorGrid creators={nearYou} label={`Creators in ${city.name}`} />
+            <CreatorGrid creators={nearYou} label={`Creators in ${city.name}`} layout="rail" />
           </Section>
         ) : null}
 
         {popular.length ? (
           <Section id="popular-heading" title="Popular creators" href="/search?sort=popular">
-            <CreatorGrid creators={popular} label="Popular creators" />
+            <CreatorGrid creators={popular} label="Popular creators" layout="rail" />
           </Section>
         ) : null}
 
         {services.length ? (
           <Section id="services-heading" title="Featured services">
-            <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2" aria-label="Featured services">
+            <ul className="rail -mx-4 flex gap-3 overflow-x-auto px-4 pb-2" aria-label="Featured services">
               {services.map((s) => (
-                <li key={s.id} className="w-64 shrink-0 snap-start">
+                <li key={s.id} className="w-[62%] max-w-64 shrink-0 snap-start scroll-ml-4">
                   <Link
                     href={`/creator/${s.creator_slug}/services/${s.slug}`}
-                    className="flex flex-col gap-2 rounded-lg hover:opacity-90"
+                    className="pressable flex flex-col gap-2 rounded-lg hover:opacity-90"
                   >
                     <ImageFrame src={mediaUrl(s.cover_path)!} alt="" ratio="4/3" />
                     <span className="font-bold">{s.name}</span>
@@ -189,7 +189,7 @@ export default async function HomePage() {
             <ul className="columns-2 gap-3 md:columns-3 xl:columns-4 [&>li]:mb-3" aria-label="Popular work">
               {work.map((w) => (
                 <li key={w.id} className="break-inside-avoid">
-                  <Link href={`/explore/${w.id}`} className="flex flex-col gap-1">
+                  <Link href={`/explore/${w.id}`} className="pressable flex flex-col gap-1">
                     <ImageFrame
                       src={mediaUrl(w.thumb_path)!}
                       alt={w.caption ?? `Work by ${w.creator_name}`}
