@@ -1,6 +1,6 @@
 # Changelog
 
-## Milestone 8 — Launch readiness (16 Dec 2026, waiting for approval)
+## Milestone 8 — Launch readiness (16 Dec 2026, approved 19 Dec, merged)
 
 - Privacy policy (`/privacy`) and terms of use (`/terms`), linked from the footer and the sign-in panel. Drafts for the founder's review; the contact address comes from `NEXT_PUBLIC_CONTACT_EMAIL`.
 - Site icon (favicon, SVG and Apple touch icon).
