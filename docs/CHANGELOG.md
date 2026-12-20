@@ -1,6 +1,6 @@
 # Changelog
 
-## Design pass: mobile first (19 Dec 2026, in review)
+## Design pass: mobile first (19 Dec 2026, approved 20 Dec, merged)
 
 - Press feedback, animated sheets and dialogs, an auto-hiding header on phones and a pill on the current tab.
 - Home rows become sideways rails on phones; results become compact rows; active filters show as removable chips.
