@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils/cn";
+import { FadeImage } from "./fade-image";
 
 type ImageFrameProps = {
   src: string;
@@ -36,8 +37,8 @@ export function ImageFrame({
         ratio ? { aspectRatio: ratio } : width && height ? { aspectRatio: `${width}/${height}` } : undefined
       }
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- see component comment */}
-      <img
+      <FadeImage
+        fade={!priority}
         src={src}
         alt={alt}
         width={width}

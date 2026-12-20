@@ -1,5 +1,13 @@
 # Changelog
 
+## Design pass: mobile first (19 Dec 2026, approved 20 Dec, merged)
+
+- Press feedback, animated sheets and dialogs, an auto-hiding header on phones and a pill on the current tab.
+- Home rows become sideways rails on phones; results become compact rows; active filters show as removable chips.
+- Creator profile: a sticky WhatsApp/Call bar and a full-screen portfolio viewer you can swipe through.
+- Package planner: a floating running estimate. Search: a loading skeleton. Photos ease in as they load.
+- DESIGN.md gains Motion and Phone patterns sections. Review: docs/reviews/2026-12-19-design-pass.md.
+
 ## Milestone 8 — Launch readiness (16 Dec 2026, approved 19 Dec, merged)
 
 - Privacy policy (`/privacy`) and terms of use (`/terms`), linked from the footer and the sign-in panel. Drafts for the founder's review; the contact address comes from `NEXT_PUBLIC_CONTACT_EMAIL`.

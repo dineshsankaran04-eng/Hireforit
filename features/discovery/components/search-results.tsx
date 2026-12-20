@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,6 +42,20 @@ export function SearchResults({
   ].filter(Boolean).length;
   const linkFilters = fixedCategory ? { ...filters, category: undefined } : filters;
   const sort = filters.sort ?? (filters.q ? "relevance" : "popular");
+  // Each active filter as a chip that removes just that filter.
+  const chips = [
+    !fixedCategory && filters.category
+      ? {
+          key: "category",
+          label: categories.find((c) => c.slug === filters.category)?.name ?? filters.category,
+        }
+      : null,
+    filters.city
+      ? { key: "city", label: cities.find((c) => c.slug === filters.city)?.name ?? filters.city }
+      : null,
+    filters.max ? { key: "max", label: `Up to ${formatInr(filters.max)}` } : null,
+    filters.specialty ? { key: "specialty", label: filters.specialty } : null,
+  ].filter((c): c is { key: "category" | "city" | "max" | "specialty"; label: string } => c !== null);
 
   return (
     <div className="flex flex-col gap-6 pb-10">
@@ -68,13 +82,29 @@ export function SearchResults({
             Search
           </Button>
         </div>
-        <details
-          className="group rounded-lg border border-line bg-surface"
-          open={activeCount > 0 || undefined}
-        >
+        {chips.length ? (
+          <ul className="flex flex-wrap gap-2" aria-label="Filters on">
+            {chips.map((c) => (
+              <li key={c.key}>
+                <Link
+                  href={searchHref(basePath, { ...linkFilters, [c.key]: undefined, page: 1 })}
+                  className="pressable inline-flex h-9 items-center gap-1.5 rounded-full bg-ink-900 pr-3 pl-4 text-sm font-semibold text-white"
+                  aria-label={`Remove filter: ${c.label}`}
+                >
+                  {c.label} <X className="size-4" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <details className="group rounded-lg border border-line bg-surface">
           <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 font-semibold select-none">
             <SlidersHorizontal className="size-4" aria-hidden /> Filters
             {activeCount ? <span className="text-sm text-ink-500">({activeCount} on)</span> : null}
+            <ChevronRight
+              className="ml-auto size-4 text-ink-500 transition-transform duration-200 ease-out group-open:rotate-90"
+              aria-hidden
+            />
           </summary>
           <div className="grid gap-4 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-5">
             {fixedCategory ? null : (
@@ -159,7 +189,7 @@ export function SearchResults({
 
       <h2 className="sr-only">Results</h2>
       {result.items.length ? (
-        <CreatorGrid creators={result.items} label="Search results" />
+        <CreatorGrid creators={result.items} label="Search results" layout="list" />
       ) : (
         <EmptyState
           icon={<Search />}

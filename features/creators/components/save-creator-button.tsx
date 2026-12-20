@@ -21,9 +21,12 @@ export function SaveCreatorButton({ creatorId, initialSaved }: { creatorId: stri
   const router = useRouter();
   const resumed = useRef(false);
 
+  const [popped, setPopped] = useState(false);
+
   const toggle = (next: boolean) =>
     start(async () => {
       setSaved(next);
+      setPopped(next);
       const result = await setCreatorSaved(creatorId, next);
       if (!result.ok) {
         setSaved(!next);
@@ -57,7 +60,15 @@ export function SaveCreatorButton({ creatorId, initialSaved }: { creatorId: stri
           disabled={disabled || pending}
           aria-pressed={saved}
         >
-          <Heart className={cn(saved && "fill-danger text-danger")} aria-hidden />
+          <Heart
+            key={saved ? "on" : "off"}
+            className={cn(
+              "transition-colors",
+              saved && "fill-danger text-danger",
+              popped && saved && "animate-heart",
+            )}
+            aria-hidden
+          />
           {saved ? "Saved" : "Save"}
         </Button>
       )}

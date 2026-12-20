@@ -27,7 +27,7 @@ export function Chip({
         onSelectedChange?.(!selected);
       }}
       className={cn(
-        "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors",
+        "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-[color,background-color,box-shadow,scale] duration-150 ease-out active:scale-[0.96]",
         look === "filter" &&
           (selected ? "bg-ink-900 text-white" : "bg-surface-muted text-ink-800 hover:bg-line"),
         look === "interest" &&

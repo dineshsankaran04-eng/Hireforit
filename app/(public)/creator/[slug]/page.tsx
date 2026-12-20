@@ -10,6 +10,8 @@ import { ImageFrame } from "@/components/ui/image-frame";
 import { Price } from "@/components/ui/price";
 import { ContactButtons } from "@/features/creators/components/contact-buttons";
 import { ViewTracker } from "@/features/analytics/components/view-tracker";
+import { StickyContactBar } from "@/features/creators/components/sticky-contact-bar";
+import { PortfolioGallery } from "@/features/creators/components/portfolio-gallery";
 import { SaveCreatorButton } from "@/features/creators/components/save-creator-button";
 import { getCreatorPage, isCreatorSaved } from "@/features/creators/queries";
 import { ExperienceCard } from "@/features/experiences/components/experience-card";
@@ -84,7 +86,7 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
   const avatar = mediaUrl(creator.avatar_path);
 
   return (
-    <Container className="flex flex-col gap-10 py-6 lg:py-10">
+    <Container className="flex flex-col gap-10 pt-6 pb-24 lg:py-10">
       {creator.status === "published" ? (
         <script
           type="application/ld+json"
@@ -154,7 +156,7 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
               <Link href="/studio/profile">Edit profile</Link>
             </Button>
           ) : creator.status === "published" ? (
-            <div className="flex flex-wrap gap-2">
+            <div id="creator-actions" className="flex flex-wrap gap-2">
               <ContactButtons
                 creatorId={creator.id}
                 hasPhone={creator.hasPhone}
@@ -175,24 +177,17 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
           Portfolio
         </h2>
         {creator.portfolio.length ? (
-          <ul className="columns-2 gap-3 md:columns-3 xl:columns-4 [&>li]:mb-3">
-            {creator.portfolio.map((p, i) => (
-              <li key={p.id} className="break-inside-avoid">
-                <figure className="flex flex-col gap-1">
-                  <a href={mediaUrl(p.image_path)!} target="_blank" rel="noopener">
-                    <ImageFrame
-                      src={mediaUrl(p.thumb_path)!}
-                      alt={p.caption ?? `${creator.display_name}, portfolio photo ${i + 1}`}
-                      width={p.width}
-                      height={p.height}
-                      priority={i < 4}
-                    />
-                  </a>
-                  {p.caption ? <figcaption className="text-sm text-ink-500">{p.caption}</figcaption> : null}
-                </figure>
-              </li>
-            ))}
-          </ul>
+          <PortfolioGallery
+            photos={creator.portfolio.map((p, i) => ({
+              id: p.id,
+              thumb: mediaUrl(p.thumb_path)!,
+              full: mediaUrl(p.image_path)!,
+              width: p.width,
+              height: p.height,
+              alt: p.caption ?? `${creator.display_name}, portfolio photo ${i + 1}`,
+              caption: p.caption,
+            }))}
+          />
         ) : (
           <p className="text-ink-500">No photos yet.</p>
         )}
@@ -330,6 +325,19 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
             </p>
           )}
         </section>
+      ) : null}
+      {!isOwner && isPublic && (creator.hasWhatsapp || creator.hasPhone) ? (
+        <StickyContactBar
+          watchId="creator-actions"
+          name={creator.display_name}
+          price={creator.starting_price_inr !== null ? fromPrice(creator.starting_price_inr) : undefined}
+        >
+          <ContactButtons
+            creatorId={creator.id}
+            hasPhone={creator.hasPhone}
+            hasWhatsapp={creator.hasWhatsapp}
+          />
+        </StickyContactBar>
       ) : null}
     </Container>
   );

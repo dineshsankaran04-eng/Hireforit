@@ -28,7 +28,7 @@ export default async function SavedPage() {
         }
       />
       {creators.length ? (
-        <CreatorGrid creators={creators} label="Saved creators" />
+        <CreatorGrid creators={creators} label="Saved creators" layout="list" />
       ) : (
         <EmptyState
           icon={<Heart />}

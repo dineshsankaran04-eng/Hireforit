@@ -123,6 +123,27 @@ Mostly flat with tonal layering: white cards with a hairline border on white or 
 
 Rounded but not bubbly: 16px for cards and images, 12px for inputs, pills for buttons, chips and badges.
 
+## Motion
+
+Quiet and quick; motion explains a change or answers a tap, never decorates. Tokens in `app/globals.css`: `--ease-out` (cubic-bezier(0.23, 1, 0.32, 1)) for anything responding to the user, `--ease-sheet` for bottom sheets, press 120ms, routine 200ms, sheets 320ms.
+
+- Every tappable surface squeezes slightly on press (buttons 0.97, chips 0.96, cards and photos via `.pressable`).
+- Bottom sheets slide up from the edge; desktop dialogs scale in from 0.96. Exits are faster than entrances.
+- Photos ease in over their grey frame when they arrive (`FadeImage`); cached photos show at once.
+- Saving a creator pops the heart once. A changed estimate pops the number once.
+- `prefers-reduced-motion` removes movement and keeps the state changes.
+
+## Phone patterns
+
+- The header slides away while scrolling down and returns on any scroll up (phones and tablets only).
+- The current bottom tab sits on a lilac pill.
+- Home rows (categories, creators, services) are sideways snapping rails on phones, with the next item peeking in; grids from sm.
+- Search, category and saved results are compact rows on phones (photo left), cards from sm. Active filters show as removable black chips.
+- A creator profile keeps WhatsApp and Call in a bar above the tab bar once the profile's own buttons scroll away.
+- Portfolio photos open in a full-screen viewer you can swipe through.
+- The package planner shows a floating running estimate while the estimate block is off screen.
+- Results and profiles show skeletons shaped like the page while loading.
+
 ## Components
 
 All in `components/ui` (Button with primary, cta, secondary, ghost, link; Input, Textarea, Select, Field, Label; Chip; Card; Badge; Dialog; Dropdown; Tabs; Skeleton; Toast; ImageFrame; Price; Empty and Error states). Feature components: creator card, search filters (plain GET form), package planner (package radio cards, duration pills, add-on pills, estimate block), contact buttons, save button.

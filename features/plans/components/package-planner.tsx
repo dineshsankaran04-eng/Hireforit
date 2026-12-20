@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { Copy, MessageCircle, Phone } from "lucide-react";
+import { ArrowDown, Copy, MessageCircle, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -66,6 +66,29 @@ export function PackagePlanner({
   const pickedList = [...(picked.duration ? [picked.duration] : []), ...picked.addons];
   const total = estimatePlan(pkg.price_inr, pickedList);
   const [minDate] = useState(todayInIndia);
+  const formRef = useRef<HTMLFormElement>(null);
+  const estimateRef = useRef<HTMLDivElement>(null);
+  const [showPill, setShowPill] = useState(false);
+
+  // On phones the estimate sits below the options. While you are picking options
+  // and it is off screen, a floating pill shows the running total.
+  useEffect(() => {
+    const form = formRef.current;
+    const estimate = estimateRef.current;
+    if (!form || !estimate) return;
+    let formVisible = false;
+    let estimateVisible = false;
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === form) formVisible = e.isIntersecting;
+        if (e.target === estimate) estimateVisible = e.isIntersecting;
+      }
+      setShowPill(formVisible && !estimateVisible);
+    });
+    observer.observe(form);
+    observer.observe(estimate);
+    return () => observer.disconnect();
+  }, []);
 
   const choosePackage = (id: string) => {
     setPackageId(id);
@@ -128,6 +151,7 @@ export function PackagePlanner({
 
   return (
     <form
+      ref={formRef}
       className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
@@ -267,10 +291,33 @@ export function PackagePlanner({
         </Field>
       </div>
 
-      <div className="flex flex-col gap-4 rounded-lg bg-surface-muted p-4" aria-live="polite">
+      <button
+        type="button"
+        aria-hidden={!showPill}
+        tabIndex={-1}
+        onClick={() => estimateRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}
+        className={cn(
+          "fixed bottom-[calc(var(--nav-bottom-height)+env(safe-area-inset-bottom)+0.75rem)] left-1/2 z-30 inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-ink-900 pr-4 pl-5 text-sm font-semibold text-white shadow-lg lg:hidden",
+          "transition-[translate,opacity,scale] duration-300 ease-out active:scale-95",
+          showPill ? "opacity-100" : "pointer-events-none translate-y-4 opacity-0",
+        )}
+      >
+        Estimate <span className="tabular-nums">{formatInr(total)}</span>
+        <ArrowDown className="size-4" aria-hidden />
+      </button>
+
+      <div
+        ref={estimateRef}
+        className="flex flex-col gap-4 rounded-lg bg-surface-muted p-4"
+        aria-live="polite"
+      >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="font-semibold">Estimated price</span>
-          <span className="text-2xl font-bold" data-testid="plan-estimate">
+          <span
+            key={total}
+            className="inline-block animate-pop-in text-2xl font-bold tabular-nums"
+            data-testid="plan-estimate"
+          >
             {formatInr(total)}
           </span>
         </div>
