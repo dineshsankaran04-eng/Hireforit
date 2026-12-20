@@ -261,7 +261,11 @@ export type Database = {
           has_contact_phone: boolean | null;
           has_whatsapp: boolean | null;
           id: string;
+          is_unclaimed: boolean;
           owner_id: string;
+          public_url: string | null;
+          source_checked_on: string | null;
+          source_name: string | null;
           popularity: number;
           published_at: string | null;
           search_vector: unknown;
@@ -284,7 +288,11 @@ export type Database = {
           has_contact_phone?: never;
           has_whatsapp?: never;
           id?: string;
+          is_unclaimed?: boolean;
           owner_id: string;
+          public_url?: string | null;
+          source_checked_on?: string | null;
+          source_name?: string | null;
           popularity?: number;
           published_at?: string | null;
           search_vector?: unknown;
@@ -306,7 +314,11 @@ export type Database = {
           has_contact_phone?: never;
           has_whatsapp?: never;
           id?: string;
+          is_unclaimed?: boolean;
           owner_id?: string;
+          public_url?: string | null;
+          source_checked_on?: string | null;
+          source_name?: string | null;
           popularity?: number;
           published_at?: string | null;
           search_vector?: unknown;
@@ -1327,6 +1339,10 @@ export type Database = {
         Returns: boolean;
       };
       require_admin: { Args: Record<PropertyKey, never>; Returns: string };
+      request_listing_change: {
+        Args: { contact: string; kind: string; message?: string; requester_name: string; target: string };
+        Returns: undefined;
+      };
       reveal_creator_contact: { Args: { channel: string; target: string }; Returns: string };
       same_creator: { Args: { item: string; service: string }; Returns: boolean };
       search_creators: {
@@ -1352,6 +1368,7 @@ export type Database = {
           display_name: string;
           id: string;
           slug: string;
+          is_unclaimed: boolean;
           specialties: string[];
           starting_price_inr: number;
           total_count: number;

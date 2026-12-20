@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { ImageFrame } from "@/components/ui/image-frame";
 import { Price } from "@/components/ui/price";
 import { mediaUrl } from "@/lib/media/url";
@@ -77,13 +78,18 @@ export function CreatorCard({
             row && "max-sm:flex-col max-sm:items-start max-sm:gap-1",
           )}
         >
-          {creator.city_name ? (
-            <span className="inline-flex items-center gap-1 text-ink-500">
-              <MapPin className="size-4" aria-hidden /> {creator.city_name}
-            </span>
-          ) : (
-            <span />
-          )}
+          <span className="inline-flex flex-wrap items-center gap-2">
+            {creator.city_name ? (
+              <span className="inline-flex items-center gap-1 text-ink-500">
+                <MapPin className="size-4" aria-hidden /> {creator.city_name}
+              </span>
+            ) : null}
+            {creator.is_unclaimed ? (
+              <Badge tone="neutral" title="Listed from public information. Not yet claimed by the creator.">
+                Unclaimed
+              </Badge>
+            ) : null}
+          </span>
           {creator.starting_price_inr !== null ? (
             <Price amount={creator.starting_price_inr} format="short" />
           ) : null}

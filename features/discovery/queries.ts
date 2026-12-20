@@ -18,6 +18,8 @@ export type CreatorCardData = {
   cover_path: string | null;
   cover_width: number | null;
   cover_height: number | null;
+  /** Listed from public information; the creator hasn't joined yet. */
+  is_unclaimed: boolean;
 };
 
 type CreatorQuery = {

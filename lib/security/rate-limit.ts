@@ -22,6 +22,8 @@ export const rateRules = {
   // Per IP, generous for carrier NAT; views are also counted once per viewer per day.
   viewsPerIp: { max: 600, windowSeconds: 60 * 60 },
   adminWritesPerUser: { max: 600, windowSeconds: 60 * 60 },
+  // Claim or removal requests for unclaimed listings (removals need no sign-in, so per IP too).
+  listingRequestsPerIp: { max: 10, windowSeconds: 24 * 60 * 60 },
 } satisfies Record<string, RateRule>;
 
 /**

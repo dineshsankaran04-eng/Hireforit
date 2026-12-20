@@ -15,7 +15,7 @@ export const getCreatorPage = cache(async (slug: string) => {
     .from("creator_profiles")
     .select(
       `id, owner_id, display_name, slug, bio, avatar_path, starting_price_inr, specialties, status,
-       has_contact_phone, has_whatsapp,
+       has_contact_phone, has_whatsapp, is_unclaimed, public_url, source_name, source_checked_on,
        city:cities(name),
        creator_categories(category:categories(name, slug))`,
     )
@@ -105,7 +105,7 @@ export async function listSavedCreators(userId: string): Promise<CreatorCardData
     .from("saved_creators")
     .select(
       `created_at,
-       creator:creator_profiles(id, slug, display_name, avatar_path, starting_price_inr, specialties, status,
+       creator:creator_profiles(id, slug, display_name, avatar_path, starting_price_inr, specialties, status, is_unclaimed,
          city:cities(name),
          creator_categories(category:categories(name)),
          portfolio_items(thumb_path, width, height, sort_order, status, deleted_at))`,
@@ -134,6 +134,7 @@ export async function listSavedCreators(userId: string): Promise<CreatorCardData
         cover_path: cover?.thumb_path ?? null,
         cover_width: cover?.width ?? null,
         cover_height: cover?.height ?? null,
+        is_unclaimed: c.is_unclaimed,
       },
     ];
   });

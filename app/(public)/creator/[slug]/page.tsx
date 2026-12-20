@@ -10,6 +10,7 @@ import { ImageFrame } from "@/components/ui/image-frame";
 import { Price } from "@/components/ui/price";
 import { ContactButtons } from "@/features/creators/components/contact-buttons";
 import { ViewTracker } from "@/features/analytics/components/view-tracker";
+import { PublicPageLink, UnclaimedNotice } from "@/features/creators/components/unclaimed-notice";
 import { StickyContactBar } from "@/features/creators/components/sticky-contact-bar";
 import { PortfolioGallery } from "@/features/creators/components/portfolio-gallery";
 import { SaveCreatorButton } from "@/features/creators/components/save-creator-button";
@@ -36,7 +37,8 @@ export async function generateMetadata({ params }: PageProps<"/creator/[slug]">)
     title,
     description,
     alternates: { canonical: absoluteUrl(`/creator/${creator.slug}`) },
-    robots: creator.status === "published" ? undefined : { index: false },
+    // Unclaimed listings stay out of search engines until the creator claims them.
+    robots: creator.status === "published" && !creator.is_unclaimed ? undefined : { index: false },
     openGraph: {
       title,
       description,
@@ -59,6 +61,7 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
     getExperienceSummary(creator.id),
   ]);
   const isPublic = creator.status === "published";
+  const unclaimed = isPublic && creator.is_unclaimed;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -87,7 +90,7 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
 
   return (
     <Container className="flex flex-col gap-10 pt-6 pb-24 lg:py-10">
-      {creator.status === "published" ? (
+      {isPublic && !unclaimed ? (
         <script
           type="application/ld+json"
           // JSON.stringify output with "<" escaped cannot close the script tag.
@@ -155,6 +158,11 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
             <Button asChild variant="secondary" className="self-start">
               <Link href="/studio/profile">Edit profile</Link>
             </Button>
+          ) : unclaimed && creator.public_url ? (
+            <div className="flex flex-wrap gap-2">
+              <PublicPageLink url={creator.public_url} source={creator.source_name} />
+              <SaveCreatorButton creatorId={creator.id} initialSaved={saved} />
+            </div>
           ) : creator.status === "published" ? (
             <div id="creator-actions" className="flex flex-wrap gap-2">
               <ContactButtons
@@ -172,160 +180,174 @@ export default async function CreatorPage({ params }: PageProps<"/creator/[slug]
         </div>
       </header>
 
-      <section aria-labelledby="portfolio-heading" className="flex flex-col gap-4">
-        <h2 id="portfolio-heading" className="text-2xl">
-          Portfolio
-        </h2>
-        {creator.portfolio.length ? (
-          <PortfolioGallery
-            photos={creator.portfolio.map((p, i) => ({
-              id: p.id,
-              thumb: mediaUrl(p.thumb_path)!,
-              full: mediaUrl(p.image_path)!,
-              width: p.width,
-              height: p.height,
-              alt: p.caption ?? `${creator.display_name}, portfolio photo ${i + 1}`,
-              caption: p.caption,
-            }))}
-          />
-        ) : (
-          <p className="text-ink-500">No photos yet.</p>
-        )}
-      </section>
-
-      <section aria-labelledby="services-heading" className="flex flex-col gap-4">
-        <h2 id="services-heading" className="text-2xl">
-          Services
-        </h2>
-        {creator.services.length ? (
-          <div className="flex flex-col gap-6">
-            {creator.services.map((s) => (
-              <Card key={s.id} id={`service-${s.slug}`}>
-                <CardBody className="gap-5">
-                  <div className="flex flex-col gap-4 md:flex-row">
-                    {s.cover_path ? (
-                      <ImageFrame
-                        src={mediaUrl(s.cover_path)!}
-                        alt=""
-                        ratio="4/3"
-                        className="md:w-64 md:shrink-0"
-                      />
-                    ) : null}
-                    <div className="flex flex-col gap-2">
-                      <h3 className="text-xl">
-                        <Link
-                          href={`/creator/${creator.slug}/services/${s.slug}`}
-                          className="hover:text-brand-600"
-                        >
-                          {s.name}
-                        </Link>
-                      </h3>
-                      <Price amount={s.starting_price_inr} />
-                      {s.duration_minutes ? (
-                        <span className="inline-flex items-center gap-1 text-sm text-ink-500">
-                          <Clock className="size-4" aria-hidden /> About {formatDuration(s.duration_minutes)}
-                        </span>
-                      ) : null}
-                      {s.description ? (
-                        <p className="whitespace-pre-line text-ink-800">{s.description}</p>
-                      ) : null}
-                    </div>
-                  </div>
-                  {s.packages.length ? (
-                    <ul
-                      className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
-                      aria-label={`${s.name} packages`}
-                    >
-                      {s.packages.map((p) => (
-                        <li key={p.id} className="flex flex-col gap-3 rounded-lg border border-line p-4">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <h4 className="font-bold">{p.name}</h4>
-                            <span className="font-semibold">{fromPrice(p.price_inr)}</span>
-                          </div>
-                          {p.inclusions.length ? (
-                            <ul className="list-disc pl-5 text-sm text-ink-800">
-                              {p.inclusions.map((inc) => (
-                                <li key={inc}>{inc}</li>
-                              ))}
-                            </ul>
-                          ) : null}
-                          {p.package_options.length ? (
-                            <ul className="flex flex-col gap-1 text-sm text-ink-500" aria-label="Options">
-                              {p.package_options.map((o) => (
-                                <li key={o.id} className="flex justify-between gap-2">
-                                  <span>
-                                    {o.label}
-                                    {o.kind === "duration" && o.is_default ? " (default)" : ""}
-                                  </span>
-                                  <span>
-                                    {o.price_delta_inr ? `+${formatInr(o.price_delta_inr)}` : "Included"}
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          ) : null}
-                          <Button asChild variant="secondary" size="sm" className="mt-auto self-start">
-                            <Link
-                              href={`/creator/${creator.slug}/services/${s.slug}?package=${p.id}#planner`}
-                            >
-                              Plan this package
-                            </Link>
-                          </Button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  <Button asChild variant="link" className="self-start">
-                    <Link href={`/creator/${creator.slug}/services/${s.slug}`}>View service details</Link>
-                  </Button>
-                </CardBody>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <p className="text-ink-500">No services listed yet.</p>
-        )}
-      </section>
-
-      {isPublic ? (
-        <section
-          id="experiences"
-          aria-labelledby="experiences-heading"
-          className="flex scroll-mt-24 flex-col gap-4"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="experiences-heading" className="text-2xl">
-              Experiences
+      {unclaimed ? (
+        <UnclaimedNotice
+          name={creator.display_name}
+          slug={creator.slug}
+          source={creator.source_name}
+          checked={creator.source_checked_on}
+        />
+      ) : (
+        <>
+          <section aria-labelledby="portfolio-heading" className="flex flex-col gap-4">
+            <h2 id="portfolio-heading" className="text-2xl">
+              Portfolio
             </h2>
-            {!isOwner ? (
-              <Button asChild variant="secondary">
-                <Link href={`/experiences/new?creator=${creator.slug}`}>
-                  <MessageSquarePlus aria-hidden /> Share your experience
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-          {experiences.length ? (
-            <>
-              <p className="text-sm text-ink-500">Shared by customers. HireForIt doesn&apos;t check them.</p>
-              <ul className="grid gap-3 md:grid-cols-2">
-                {experiences.map((e) => (
-                  <li key={e.id}>
-                    <ExperienceCard experience={e} showCreator={false} />
-                  </li>
+            {creator.portfolio.length ? (
+              <PortfolioGallery
+                photos={creator.portfolio.map((p, i) => ({
+                  id: p.id,
+                  thumb: mediaUrl(p.thumb_path)!,
+                  full: mediaUrl(p.image_path)!,
+                  width: p.width,
+                  height: p.height,
+                  alt: p.caption ?? `${creator.display_name}, portfolio photo ${i + 1}`,
+                  caption: p.caption,
+                }))}
+              />
+            ) : (
+              <p className="text-ink-500">No photos yet.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="services-heading" className="flex flex-col gap-4">
+            <h2 id="services-heading" className="text-2xl">
+              Services
+            </h2>
+            {creator.services.length ? (
+              <div className="flex flex-col gap-6">
+                {creator.services.map((s) => (
+                  <Card key={s.id} id={`service-${s.slug}`}>
+                    <CardBody className="gap-5">
+                      <div className="flex flex-col gap-4 md:flex-row">
+                        {s.cover_path ? (
+                          <ImageFrame
+                            src={mediaUrl(s.cover_path)!}
+                            alt=""
+                            ratio="4/3"
+                            className="md:w-64 md:shrink-0"
+                          />
+                        ) : null}
+                        <div className="flex flex-col gap-2">
+                          <h3 className="text-xl">
+                            <Link
+                              href={`/creator/${creator.slug}/services/${s.slug}`}
+                              className="hover:text-brand-600"
+                            >
+                              {s.name}
+                            </Link>
+                          </h3>
+                          <Price amount={s.starting_price_inr} />
+                          {s.duration_minutes ? (
+                            <span className="inline-flex items-center gap-1 text-sm text-ink-500">
+                              <Clock className="size-4" aria-hidden /> About{" "}
+                              {formatDuration(s.duration_minutes)}
+                            </span>
+                          ) : null}
+                          {s.description ? (
+                            <p className="whitespace-pre-line text-ink-800">{s.description}</p>
+                          ) : null}
+                        </div>
+                      </div>
+                      {s.packages.length ? (
+                        <ul
+                          className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+                          aria-label={`${s.name} packages`}
+                        >
+                          {s.packages.map((p) => (
+                            <li key={p.id} className="flex flex-col gap-3 rounded-lg border border-line p-4">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <h4 className="font-bold">{p.name}</h4>
+                                <span className="font-semibold">{fromPrice(p.price_inr)}</span>
+                              </div>
+                              {p.inclusions.length ? (
+                                <ul className="list-disc pl-5 text-sm text-ink-800">
+                                  {p.inclusions.map((inc) => (
+                                    <li key={inc}>{inc}</li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                              {p.package_options.length ? (
+                                <ul className="flex flex-col gap-1 text-sm text-ink-500" aria-label="Options">
+                                  {p.package_options.map((o) => (
+                                    <li key={o.id} className="flex justify-between gap-2">
+                                      <span>
+                                        {o.label}
+                                        {o.kind === "duration" && o.is_default ? " (default)" : ""}
+                                      </span>
+                                      <span>
+                                        {o.price_delta_inr ? `+${formatInr(o.price_delta_inr)}` : "Included"}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                              <Button asChild variant="secondary" size="sm" className="mt-auto self-start">
+                                <Link
+                                  href={`/creator/${creator.slug}/services/${s.slug}?package=${p.id}#planner`}
+                                >
+                                  Plan this package
+                                </Link>
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      <Button asChild variant="link" className="self-start">
+                        <Link href={`/creator/${creator.slug}/services/${s.slug}`}>View service details</Link>
+                      </Button>
+                    </CardBody>
+                  </Card>
                 ))}
-              </ul>
-            </>
-          ) : (
-            <p className="text-ink-500">
-              No experiences yet.{" "}
-              {isOwner
-                ? "Customers can share one from this page."
-                : "Worked with them? Be the first to share."}
-            </p>
-          )}
-        </section>
-      ) : null}
+              </div>
+            ) : (
+              <p className="text-ink-500">No services listed yet.</p>
+            )}
+          </section>
+
+          {isPublic ? (
+            <section
+              id="experiences"
+              aria-labelledby="experiences-heading"
+              className="flex scroll-mt-24 flex-col gap-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="experiences-heading" className="text-2xl">
+                  Experiences
+                </h2>
+                {!isOwner ? (
+                  <Button asChild variant="secondary">
+                    <Link href={`/experiences/new?creator=${creator.slug}`}>
+                      <MessageSquarePlus aria-hidden /> Share your experience
+                    </Link>
+                  </Button>
+                ) : null}
+              </div>
+              {experiences.length ? (
+                <>
+                  <p className="text-sm text-ink-500">
+                    Shared by customers. HireForIt doesn&apos;t check them.
+                  </p>
+                  <ul className="grid gap-3 md:grid-cols-2">
+                    {experiences.map((e) => (
+                      <li key={e.id}>
+                        <ExperienceCard experience={e} showCreator={false} />
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="text-ink-500">
+                  No experiences yet.{" "}
+                  {isOwner
+                    ? "Customers can share one from this page."
+                    : "Worked with them? Be the first to share."}
+                </p>
+              )}
+            </section>
+          ) : null}
+        </>
+      )}
       {!isOwner && isPublic && (creator.hasWhatsapp || creator.hasPhone) ? (
         <StickyContactBar
           watchId="creator-actions"

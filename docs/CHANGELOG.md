@@ -1,5 +1,12 @@
 # Changelog
 
+## Unclaimed listings (20 Dec 2026, awaiting approval)
+
+- Creators can be listed from public business information before they join: name, categories, area, listed starting price and a link to their own page. No copied photos or phone numbers. Marked "Unclaimed", not indexed, ranked after members.
+- "Claim this page" (signed in) and "Ask us to remove it" (no account needed) requests; admin functions to approve a claim or remove a listing, both audited.
+- 34 Chennai listings in `supabase/listings/2026-12-20-chennai-unclaimed.sql`, each checked against its public page on 20 Dec 2026. See `docs/LISTINGS.md`.
+- Tests: 16 new pgTAP checks (233 total pass).
+
 ## Design pass: mobile first (19 Dec 2026, approved 20 Dec, merged)
 
 - Press feedback, animated sheets and dialogs, an auto-hiding header on phones and a pill on the current tab.
